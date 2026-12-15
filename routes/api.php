@@ -4,6 +4,9 @@ use App\Http\Controllers\Api\AddressController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\CheckoutController;
+use App\Http\Controllers\Api\DeliverySlotController;
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\WishlistController;
@@ -44,6 +47,14 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/cart/items', [CartController::class, 'storeItem']);
     Route::patch('/cart/items/{itemId}', [CartController::class, 'updateItem']);
     Route::delete('/cart/items/{itemId}', [CartController::class, 'destroyItem']);
+
+    Route::get('/delivery-slots', [DeliverySlotController::class, 'index']);
+    Route::post('/checkout/apply-promo', [CheckoutController::class, 'applyPromo']);
+    Route::post('/checkout', [CheckoutController::class, 'store']);
+
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::get('/orders/{order}', [OrderController::class, 'show']);
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel']);
 });
 
 Route::apiResource('categories', CategoryController::class);

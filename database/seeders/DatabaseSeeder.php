@@ -164,5 +164,7 @@ class DatabaseSeeder extends Seeder
         foreach ($products as $data) {
             Product::updateOrCreate(['slug' => $data['slug']], $data);
         }
+
+        $this->call(DeliverySlotAndPromoSeeder::class);
     }
 }
