@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'directpay' => [
+        'merchant_id' => env('DIRECTPAY_MERCHANT_ID'),
+        'api_key' => env('DIRECTPAY_API_KEY'),
+        'webhook_secret' => env('DIRECTPAY_WEBHOOK_SECRET'),
+        'sandbox_mode' => filter_var(env('DIRECTPAY_SANDBOX_MODE', true), FILTER_VALIDATE_BOOLEAN),
+        'allow_unsigned_local' => filter_var(env('DIRECTPAY_ALLOW_UNSIGNED_LOCAL', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
 ];

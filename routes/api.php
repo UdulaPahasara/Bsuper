@@ -6,7 +6,9 @@ use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\DeliverySlotController;
+use App\Http\Controllers\Api\DirectPayWebhookController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\WishlistController;
@@ -55,7 +57,13 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/orders', [OrderController::class, 'index']);
     Route::get('/orders/{order}', [OrderController::class, 'show']);
     Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel']);
+
+    Route::post('/payments/initiate', [PaymentController::class, 'initiate']);
+    Route::get('/payments/orders/{order}', [PaymentController::class, 'orderPayments']);
+    Route::get('/orders/{order}/invoice', [PaymentController::class, 'invoice']);
 });
+
+Route::post('/webhooks/directpay', [DirectPayWebhookController::class, 'handle']);
 
 Route::apiResource('categories', CategoryController::class);
 Route::apiResource('products', ProductController::class);
