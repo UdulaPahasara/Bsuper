@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Repositories\OrderRepository;
 use App\Repositories\PaymentRepository;
 use App\Repositories\PaymentWebhookLogRepository;
 use Illuminate\Http\Request;
@@ -14,6 +15,7 @@ class DirectPayWebhookService
     public function __construct(
         private readonly PaymentRepository $payments,
         private readonly PaymentWebhookLogRepository $webhookLogs,
+        private readonly OrderRepository $orders,
     ) {}
 
     /**
@@ -98,10 +100,20 @@ class DirectPayWebhookService
             $order = $this->payments->lockOrderById($payment->order_id);
             if ($order !== null) {
                 $orderUpdates = ['payment_status' => $normalizedStatus];
-                if ($normalizedStatus === 'paid' && $order->status === 'pending') {
+                $confirmedByPayment = $normalizedStatus === 'paid' && $order->status === 'pending';
+                if ($confirmedByPayment) {
                     $orderUpdates['status'] = 'confirmed';
                 }
                 $order->update($orderUpdates);
+
+                if ($confirmedByPayment) {
+                    $this->orders->recordStatusHistory(
+                        $order->id,
+                        'confirmed',
+                        'Payment confirmed via DirectPay.',
+                        null,
+                    );
+                }
             }
 
             $this->webhookLogs->markProcessed($log);

@@ -8,6 +8,7 @@ use App\Models\Cart;
 use App\Models\CustomerAddress;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -73,6 +74,48 @@ class OrderRepository
             ->with('items')
             ->lockForUpdate()
             ->find($orderId);
+    }
+
+    /**
+     * @param array<string, mixed> $filters
+     * @return Collection<int, Order>
+     */
+    public function listAllForAdmin(array $filters = []): Collection
+    {
+        return Order::query()
+            ->with(['user:id,name,email,phone', 'items.product', 'deliverySlot', 'promoCode'])
+            ->when(! empty($filters['status']), fn ($q) => $q->where('status', (string) $filters['status']))
+            ->when(! empty($filters['payment_status']), fn ($q) => $q->where('payment_status', (string) $filters['payment_status']))
+            ->when(! empty($filters['search']), function ($q) use ($filters): void {
+                $search = mb_strtolower(trim((string) $filters['search']));
+                $q->whereRaw('LOWER(order_number) LIKE ?', ["%{$search}%"]);
+            })
+            ->latest('id')
+            ->get();
+    }
+
+    public function findByIdForAdmin(int $orderId): ?Order
+    {
+        return Order::query()
+            ->with([
+                'user:id,name,email,phone',
+                'items.product',
+                'payments',
+                'deliverySlot',
+                'promoCode',
+                'statusHistories' => fn ($q) => $q->with('changedByUser:id,name')->orderBy('created_at')->orderBy('id'),
+            ])
+            ->find($orderId);
+    }
+
+    public function recordStatusHistory(int $orderId, string $status, ?string $note = null, ?int $changedBy = null): OrderStatusHistory
+    {
+        return OrderStatusHistory::query()->create([
+            'order_id' => $orderId,
+            'status' => $status,
+            'note' => $note,
+            'changed_by' => $changedBy,
+        ]);
     }
 }
 

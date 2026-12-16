@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\AddressController;
+use App\Http\Controllers\Api\AdminInventoryController;
+use App\Http\Controllers\Api\AdminOrderController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
@@ -8,6 +10,7 @@ use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\DeliverySlotController;
 use App\Http\Controllers\Api\DirectPayWebhookController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\OrderTrackingController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProfileController;
@@ -57,10 +60,23 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/orders', [OrderController::class, 'index']);
     Route::get('/orders/{order}', [OrderController::class, 'show']);
     Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel']);
+    Route::get('/orders/{order}/tracking', [OrderTrackingController::class, 'show']);
 
     Route::post('/payments/initiate', [PaymentController::class, 'initiate']);
     Route::get('/payments/orders/{order}', [PaymentController::class, 'orderPayments']);
     Route::get('/orders/{order}/invoice', [PaymentController::class, 'invoice']);
+});
+
+Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function (): void {
+    Route::get('/orders', [AdminOrderController::class, 'index']);
+    Route::get('/orders/{order}', [AdminOrderController::class, 'show']);
+    Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus']);
+    Route::patch('/orders/{order}/delivery', [AdminOrderController::class, 'assignDelivery']);
+
+    Route::get('/inventory', [AdminInventoryController::class, 'overview']);
+    Route::get('/inventory/low-stock', [AdminInventoryController::class, 'lowStock']);
+    Route::get('/inventory/adjustments', [AdminInventoryController::class, 'adjustments']);
+    Route::post('/inventory/adjustments', [AdminInventoryController::class, 'adjust']);
 });
 
 Route::post('/webhooks/directpay', [DirectPayWebhookController::class, 'handle']);

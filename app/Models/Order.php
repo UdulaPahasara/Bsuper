@@ -29,7 +29,10 @@ class Order extends Model
         'payment_method',
         'payment_status',
         'delivery_person_id',
+        'delivery_person_name',
+        'delivery_person_phone',
         'notes',
+        'delivered_at',
     ];
 
     /**
@@ -54,6 +57,7 @@ class Order extends Model
             'delivery_fee' => 'decimal:2',
             'total_amount' => 'decimal:2',
             'delivery_person_id' => 'integer',
+            'delivered_at' => 'datetime',
         ];
     }
 
@@ -85,6 +89,11 @@ class Order extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function statusHistories(): HasMany
+    {
+        return $this->hasMany(OrderStatusHistory::class);
     }
 
     public function scopeForUser(Builder $query, int $userId): Builder

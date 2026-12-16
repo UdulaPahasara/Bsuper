@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Repositories\DeliverySlotRepository;
+use App\Repositories\InventoryRepository;
 use App\Repositories\OrderRepository;
 use App\Repositories\PromoCodeRepository;
 use Illuminate\Database\Eloquent\Collection;
@@ -25,6 +26,7 @@ class OrderService
         private readonly DeliverySlotRepository $deliverySlots,
         private readonly PromoCodeRepository $promoCodes,
         private readonly PromoCodeService $promoCodeService,
+        private readonly InventoryRepository $inventory,
     ) {}
 
     /**
@@ -136,8 +138,29 @@ class OrderService
                     'line_total' => $itemData['line_total'],
                 ]);
 
-                $product->decrement('stock_qty', $itemData['quantity']);
+                $previousStock = $product->stock_qty;
+                $newStock = $previousStock - $itemData['quantity'];
+                $product->update(['stock_qty' => $newStock]);
+
+                $this->inventory->createAdjustment([
+                    'product_id' => $product->id,
+                    'user_id' => $user->id,
+                    'order_id' => $order->id,
+                    'type' => 'order_deduct',
+                    'change_qty' => -$itemData['quantity'],
+                    'previous_qty' => $previousStock,
+                    'updated_qty' => $newStock,
+                    'reason' => "Order {$order->order_number} placed",
+                    'reference_id' => $order->id,
+                ]);
             }
+
+            $this->orders->recordStatusHistory(
+                $order->id,
+                'pending',
+                'Order placed.',
+                $user->id,
+            );
 
             if ($deliverySlot instanceof DeliverySlot) {
                 $this->deliverySlots->incrementBookedCount($deliverySlot);
@@ -172,7 +195,7 @@ class OrderService
     {
         $this->ensureOwnership($user, $order);
 
-        return DB::transaction(function () use ($order): Order {
+        return DB::transaction(function () use ($user, $order): Order {
             $lockedOrder = $this->orders->lockOrder($order->id);
             if ($lockedOrder === null) {
                 abort(404, 'Order not found.');
@@ -185,7 +208,21 @@ class OrderService
             foreach ($lockedOrder->items as $item) {
                 $product = $this->orders->lockProduct($item->product_id);
                 if ($product !== null) {
-                    $product->increment('stock_qty', $item->quantity);
+                    $previousStock = $product->stock_qty;
+                    $newStock = $previousStock + $item->quantity;
+                    $product->update(['stock_qty' => $newStock]);
+
+                    $this->inventory->createAdjustment([
+                        'product_id' => $product->id,
+                        'user_id' => $user->id,
+                        'order_id' => $lockedOrder->id,
+                        'type' => 'order_restore',
+                        'change_qty' => $item->quantity,
+                        'previous_qty' => $previousStock,
+                        'updated_qty' => $newStock,
+                        'reason' => "Order {$lockedOrder->order_number} cancelled",
+                        'reference_id' => $lockedOrder->id,
+                    ]);
                 }
             }
 
@@ -197,6 +234,13 @@ class OrderService
             }
 
             $lockedOrder->update(['status' => 'cancelled']);
+
+            $this->orders->recordStatusHistory(
+                $lockedOrder->id,
+                'cancelled',
+                'Order cancelled by customer.',
+                $user->id,
+            );
 
             return $lockedOrder->refresh()->load(['items.product', 'deliverySlot', 'promoCode']);
         });
