@@ -1,0 +1,376 @@
+<style>
+    .bsuper-navbar-wrapper {
+        width: 100%;
+        background-color: #DC0D15;
+        color: #FFFFFF;
+    }
+
+    .bsuper-navbar {
+        width: 100%;
+        max-width: 1440px;
+        height: 71px;
+        margin: 0 auto;
+        padding: 0 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+    }
+
+    .bsuper-navbar-left {
+        display: flex;
+        align-items: center;
+        gap: 36px;
+        flex-shrink: 0;
+    }
+
+    .bsuper-logo-link {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .bsuper-logo {
+        width: 232px;
+        height: 71px;
+        object-fit: contain;
+        display: block;
+        margin-left: -32px;
+    }
+
+    .bsuper-nav-links {
+        display: flex;
+        align-items: center;
+        gap: 34px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .bsuper-nav-link {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 100%;
+        letter-spacing: 0;
+        color: #FFFFFF;
+        white-space: nowrap;
+        transition: opacity 0.15s ease;
+    }
+
+    .bsuper-nav-link:hover {
+        opacity: 0.85;
+    }
+
+    .bsuper-search-form {
+        width: 384px;
+        max-width: 100%;
+        height: 39px;
+        border-radius: 24px;
+        background: #FFFFFF;
+        display: flex;
+        align-items: center;
+        padding: 3px 4px 3px 16px;
+        flex-shrink: 1;
+    }
+
+    .bsuper-search-input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        background: transparent;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 13px;
+        color: #222222;
+        outline: none;
+    }
+
+    .bsuper-search-input::placeholder {
+        color: #888888;
+    }
+
+    .bsuper-search-btn {
+        width: 73px;
+        height: 32px;
+        border-radius: 24px;
+        background: rgba(53, 140, 25, 1);
+        color: #FFFFFF;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 600;
+        font-size: 12px;
+        line-height: 100%;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 0.15s ease;
+    }
+
+    .bsuper-search-btn:hover {
+        background: rgba(44, 120, 20, 1);
+    }
+
+    .bsuper-navbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        flex-shrink: 0;
+    }
+
+    .bsuper-cart-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .bsuper-cart-icon {
+        width: 19px;
+        height: 19.36px;
+        object-fit: contain;
+        display: block;
+    }
+
+    .bsuper-auth-link {
+        min-width: 132px;
+        height: 17px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: #FFFFFF;
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 100%;
+        white-space: nowrap;
+        transition: opacity 0.15s ease;
+    }
+
+    .bsuper-auth-link:hover {
+        opacity: 0.85;
+    }
+
+    .bsuper-user-icon {
+        width: 16px;
+        height: 16px;
+        object-fit: contain;
+        display: block;
+    }
+
+    .bsuper-hamburger {
+        display: none;
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 6px;
+        color: #FFFFFF;
+        padding: 6px 8px;
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .bsuper-mobile-menu {
+        display: none;
+        background-color: #C50B12;
+        padding: 16px 20px 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .bsuper-mobile-menu.is-open {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .bsuper-mobile-links {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .bsuper-mobile-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    @media (max-width: 1120px) {
+        .bsuper-navbar {
+            padding: 0 20px;
+            gap: 16px;
+        }
+
+        .bsuper-logo {
+            width: 180px;
+        }
+
+        .bsuper-nav-links {
+            gap: 20px;
+        }
+
+        .bsuper-search-form {
+            width: 280px;
+        }
+    }
+
+    @media (min-width: 961px) {
+        .bsuper-mobile-menu,
+        .bsuper-mobile-menu.is-open {
+            display: none;
+        }
+    }
+
+    @media (max-width: 960px) {
+        .bsuper-nav-links,
+        .bsuper-navbar > .bsuper-search-form,
+        .bsuper-navbar-actions {
+            display: none;
+        }
+
+        .bsuper-hamburger {
+            display: inline-flex;
+        }
+    }
+</style>
+
+<header class="bsuper-navbar-wrapper">
+    <nav class="bsuper-navbar" aria-label="Main Navigation">
+        <div class="bsuper-navbar-left">
+            <a href="{{ url('/') }}" class="bsuper-logo-link">
+                <img
+                    src="{{ asset('image/logo/logo.webp') }}"
+                    alt="B Super Food City"
+                    class="bsuper-logo"
+                >
+            </a>
+
+            <ul class="bsuper-nav-links">
+                <li><a href="{{ url('/') }}" class="bsuper-nav-link">Home</a></li>
+                <li><a href="{{ url('/products') }}" class="bsuper-nav-link">Products</a></li>
+                <li><a href="{{ url('/orders') }}" class="bsuper-nav-link">My Orders</a></li>
+            </ul>
+        </div>
+
+        <form action="{{ url('/products') }}" method="GET" class="bsuper-search-form" role="search">
+            <input
+                type="text"
+                name="search"
+                value="{{ request('search') }}"
+                placeholder="Search items..."
+                class="bsuper-search-input"
+                aria-label="Search items"
+            >
+            <button type="submit" class="bsuper-search-btn">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>Search</span>
+            </button>
+        </form>
+
+        <div class="bsuper-navbar-actions">
+            <a href="{{ url('/cart') }}" class="bsuper-cart-link" aria-label="Shopping Cart">
+                <img
+                    src="{{ asset('image/Nav icon/Group 3.png') }}"
+                    alt="Cart"
+                    class="bsuper-cart-icon"
+                >
+            </a>
+
+            <a href="{{ url('/login') }}" class="bsuper-auth-link">
+                <img
+                    src="{{ asset('image/Nav icon/bx_user.png') }}"
+                    alt=""
+                    class="bsuper-user-icon"
+                    aria-hidden="true"
+                >
+                <span>Sign Up / Login</span>
+            </a>
+        </div>
+
+        <button
+            type="button"
+            class="bsuper-hamburger"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="bsuperMobileMenu"
+            onclick="const m = document.getElementById('bsuperMobileMenu'); const open = m.classList.toggle('is-open'); this.setAttribute('aria-expanded', String(open));"
+        >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+        </button>
+    </nav>
+
+    <div id="bsuperMobileMenu" class="bsuper-mobile-menu">
+        <form action="{{ url('/products') }}" method="GET" class="bsuper-search-form" style="width: 100%;" role="search">
+            <input
+                type="text"
+                name="search"
+                value="{{ request('search') }}"
+                placeholder="Search items..."
+                class="bsuper-search-input"
+                aria-label="Search items"
+            >
+            <button type="submit" class="bsuper-search-btn">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>Search</span>
+            </button>
+        </form>
+
+        <ul class="bsuper-mobile-links">
+            <li><a href="{{ url('/') }}" class="bsuper-nav-link">Home</a></li>
+            <li><a href="{{ url('/products') }}" class="bsuper-nav-link">Products</a></li>
+            <li><a href="{{ url('/orders') }}" class="bsuper-nav-link">My Orders</a></li>
+        </ul>
+
+        <div class="bsuper-mobile-actions">
+            <a href="{{ url('/cart') }}" class="bsuper-cart-link" aria-label="Shopping Cart">
+                <img
+                    src="{{ asset('image/Nav icon/Group 3.png') }}"
+                    alt="Cart"
+                    class="bsuper-cart-icon"
+                >
+            </a>
+
+            <a href="{{ url('/login') }}" class="bsuper-auth-link">
+                <img
+                    src="{{ asset('image/Nav icon/bx_user.png') }}"
+                    alt=""
+                    class="bsuper-user-icon"
+                    aria-hidden="true"
+                >
+                <span>Sign Up / Login</span>
+            </a>
+        </div>
+    </div>
+</header>
+
+<script>
+    window.addEventListener('resize', function () {
+        if (window.innerWidth > 960) {
+            const mobileMenu = document.getElementById('bsuperMobileMenu');
+            const toggleBtn = document.querySelector('.bsuper-hamburger');
+            if (mobileMenu && mobileMenu.classList.contains('is-open')) {
+                mobileMenu.classList.remove('is-open');
+                if (toggleBtn) {
+                    toggleBtn.setAttribute('aria-expanded', 'false');
+                }
+            }
+        }
+    });
+</script>
+
