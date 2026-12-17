@@ -9,3 +9,7 @@ Route::get('/', function () {
 Route::get('/products', function () {
     return view('products');
 });
+
+Route::get('/orders', function () {
+    return view('orders');
+});
