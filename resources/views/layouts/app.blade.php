@@ -186,6 +186,26 @@
             background-color: rgba(254, 140, 8, 1);
             color: #FFFFFF;
         }
+
+        .bsuper-global-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: #111827;
+            color: #FFFFFF;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 9999;
+        }
+
+        .bsuper-global-toast.is-visible {
+            display: block;
+        }
     </style>
 
     @stack('styles')
@@ -198,6 +218,133 @@
     </main>
 
     @include('footer')
+
+    <div id="bsuperGlobalToast" class="bsuper-global-toast" role="status" aria-live="polite"></div>
+
+    <script>
+        window.BSuper = {
+            getToken() {
+                return localStorage.getItem('bsuper_token') || '';
+            },
+            getUser() {
+                try {
+                    return JSON.parse(localStorage.getItem('bsuper_user') || 'null');
+                } catch (_) {
+                    return null;
+                }
+            },
+            toast(message) {
+                const el = document.getElementById('bsuperGlobalToast');
+                if (!el) return;
+                el.textContent = message;
+                el.classList.add('is-visible');
+                clearTimeout(window.__bsuperToastTimer);
+                window.__bsuperToastTimer = setTimeout(() => el.classList.remove('is-visible'), 3000);
+            },
+            async api(url, options = {}) {
+                const token = this.getToken();
+                const headers = {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    ...(options.headers || {}),
+                };
+                if (token) {
+                    headers['Authorization'] = `Bearer ${token}`;
+                }
+                const res = await fetch(url, { ...options, headers });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    const err = new Error(data.message || 'Request failed.');
+                    err.status = res.status;
+                    err.data = data;
+                    throw err;
+                }
+                return data;
+            },
+            async refreshCartBadge() {
+                const badges = document.querySelectorAll('.js-nav-cart-count');
+                if (!this.getToken()) {
+                    badges.forEach((b) => { b.textContent = '0'; b.style.display = 'none'; });
+                    return;
+                }
+                try {
+                    const res = await this.api('/api/cart');
+                    const items = res.data?.items || [];
+                    const count = items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+                    badges.forEach((b) => {
+                        b.textContent = String(count);
+                        b.style.display = count > 0 ? 'inline-flex' : 'none';
+                    });
+                } catch (_) {
+                    badges.forEach((b) => { b.style.display = 'none'; });
+                }
+            },
+            syncNavbarAuth() {
+                const user = this.getUser();
+                const token = this.getToken();
+                const isLoggedIn = Boolean(token && user && user.name);
+
+                document.querySelectorAll('.js-nav-auth-guest').forEach((el) => {
+                    el.style.display = isLoggedIn ? 'none' : 'flex';
+                });
+                document.querySelectorAll('.js-nav-auth-user').forEach((el) => {
+                    el.style.display = isLoggedIn ? 'flex' : 'none';
+                });
+                if (isLoggedIn) {
+                    document.querySelectorAll('.js-nav-user-name').forEach((el) => {
+                        el.textContent = user.name.split(' ')[0];
+                    });
+                }
+            },
+            async logout() {
+                try {
+                    if (this.getToken()) {
+                        await this.api('/api/auth/logout', { method: 'POST' });
+                    }
+                } catch (_) {}
+                localStorage.removeItem('bsuper_token');
+                localStorage.removeItem('bsuper_user');
+                this.syncNavbarAuth();
+                this.refreshCartBadge();
+                window.location.href = '{{ url('/') }}';
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            window.BSuper.syncNavbarAuth();
+            window.BSuper.refreshCartBadge();
+
+            document.addEventListener('click', async (e) => {
+                const addBtn = e.target.closest('.bsuper-product-add-btn[data-product-id]');
+                if (!addBtn) return;
+
+                if (!window.BSuper.getToken()) {
+                    window.BSuper.toast('Please login to add items to your cart.');
+                    setTimeout(() => { window.location.href = '{{ url('/login') }}'; }, 700);
+                    return;
+                }
+
+                const productId = Number(addBtn.dataset.productId);
+                const originalText = addBtn.textContent.trim();
+                addBtn.disabled = true;
+                addBtn.textContent = 'Adding...';
+
+                try {
+                    await window.BSuper.api('/api/cart/items', {
+                        method: 'POST',
+                        body: JSON.stringify({ product_id: productId, quantity: 1 }),
+                    });
+                    await window.BSuper.refreshCartBadge();
+                    window.BSuper.toast('Added to cart!');
+                } catch (err) {
+                    window.BSuper.toast(err.message || 'Could not add item to cart.');
+                } finally {
+                    addBtn.disabled = false;
+                    addBtn.textContent = originalText;
+                }
+            });
+        });
+    </script>
 
     @stack('scripts')
 </body>

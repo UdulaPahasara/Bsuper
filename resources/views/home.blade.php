@@ -737,121 +737,49 @@
     </section>
 
     @php
-        $greatSavingsProducts = [
-            [
-                'id' => 1,
-                'title' => 'MAGGI Coconut Milk Powder BIB, 300g',
-                'image' => 'image/Product/MAGGI Coconut Milk Powder BIB, 300g.webp',
-                'price' => 880.00,
-                'original_price' => 1100.00,
-                'discount_percent' => 20,
-                'top_seller' => false,
-            ],
-            [
-                'id' => 2,
-                'title' => 'WATAWALA Tea Pouch, 400g',
-                'image' => 'image/Product/WATAWALA Tea Pouch, 400g.webp',
-                'price' => 910.00,
-                'original_price' => 1210.00,
-                'discount_percent' => 25,
-                'top_seller' => false,
-            ],
-            [
-                'id' => 3,
-                'title' => 'Anchor Newdale Yoghurt Strawberry, 80G',
-                'image' => 'image/Product/Anchor Newdale Yoghurt Strawberry, 80G.webp',
-                'price' => 80.00,
-                'original_price' => 90.00,
-                'discount_percent' => 11,
-                'top_seller' => false,
-            ],
-            [
-                'id' => 4,
-                'title' => 'KHOMBA Soap Original 5 in 1',
-                'image' => 'image/Product/KHOMBASoapOriginal5In1-3010649 1.webp',
-                'price' => 540.00,
-                'original_price' => 675.00,
-                'discount_percent' => 20,
-                'top_seller' => false,
-            ],
-            [
-                'id' => 5,
-                'title' => 'Surf Excel with Comfort Powder, 1kg',
-                'image' => 'image/Product/Surf Excel with Comfort Powder, 1kg.webp',
-                'price' => 430.00,
-                'original_price' => 590.00,
-                'discount_percent' => 27,
-                'top_seller' => false,
-            ],
-            [
-                'id' => 6,
-                'title' => 'COCA COLA, 1.5l',
-                'image' => 'image/Product/COCA COLA, 1.5l.webp',
-                'price' => 335.00,
-                'original_price' => 420.00,
-                'discount_percent' => 20,
-                'top_seller' => false,
-            ],
+        $fallbackImages = [
+            'image/Product/MAGGI Coconut Milk Powder BIB, 300g.webp',
+            'image/Product/WATAWALA Tea Pouch, 400g.webp',
+            'image/Product/Anchor Newdale Yoghurt Strawberry, 80G.webp',
+            'image/Product/KHOMBASoapOriginal5In1-3010649 1.webp',
+            'image/Product/Surf Excel with Comfort Powder, 1kg.webp',
+            'image/Product/COCA COLA, 1.5l.webp',
+            'image/Product/ReadDhal 1.webp',
+            'image/Product/AMBEWELA Set Yoghurt, 80g.webp',
+            'image/Product/ChickenBreast_Bonein 1.webp',
+            'image/Product/SUNQUICK Orange,700ml.webp',
+            'image/Product/BIG Onions.webp',
+            'image/Product/CHELLO Strawberry Drinking Yoghurt, 180ml.webp',
         ];
 
-        $topSellerProducts = [
-            [
-                'id' => 7,
-                'title' => 'SPAR SAVEMOR Red Dhal, 1kg',
-                'image' => 'image/Product/ReadDhal 1.webp',
-                'price' => 332.00,
-                'original_price' => null,
-                'discount_percent' => null,
-                'top_seller' => true,
-            ],
-            [
-                'id' => 8,
-                'title' => 'AMBEWELA Set Yoghurt, 80g',
-                'image' => 'image/Product/AMBEWELA Set Yoghurt, 80g.webp',
-                'price' => 80.00,
-                'original_price' => null,
-                'discount_percent' => null,
-                'top_seller' => true,
-            ],
-            [
-                'id' => 9,
-                'title' => 'CHICKEN Breast Bone-In',
-                'image' => 'image/Product/ChickenBreast_Bonein 1.webp',
-                'price' => 1590.00,
-                'original_price' => 1790.00,
-                'discount_percent' => 11,
-                'top_seller' => true,
-            ],
-            [
-                'id' => 10,
-                'title' => 'SUNQUICK Orange,700ml',
-                'image' => 'image/Product/SUNQUICK Orange,700ml.webp',
-                'price' => 1420.00,
-                'original_price' => null,
-                'discount_percent' => null,
-                'top_seller' => true,
-            ],
-            [
-                'id' => 11,
-                'title' => 'BIG Onions',
-                'image' => 'image/Product/BIG Onions.webp',
-                'price' => 420.00,
-                'original_price' => null,
-                'discount_percent' => null,
-                'top_seller' => true,
-            ],
-            [
-                'id' => 12,
-                'title' => 'CHELLO Strawberry Drinking Yoghurt, 180ml',
-                'image' => 'image/Product/CHELLO Strawberry Drinking Yoghurt, 180ml.webp',
-                'price' => 420.00,
-                'original_price' => null,
-                'discount_percent' => null,
-                'top_seller' => true,
-            ],
-        ];
+        $mappedDbProducts = collect($dbProducts ?? [])->values()->map(function ($product, $index) use ($fallbackImages) {
+            $price = (float) $product->price;
+            $discount = $product->discount_price !== null ? (float) $product->discount_price : null;
+            $hasDiscount = $discount !== null && $discount < $price;
+            $discountPct = $hasDiscount && $price > 0 ? (int) round((($price - $discount) / $price) * 100) : null;
 
-        $featuredProducts = array_merge($greatSavingsProducts, $topSellerProducts);
+            $imgPath = $product->image_path
+                ? (str_starts_with($product->image_path, 'image/') ? $product->image_path : 'storage/' . ltrim($product->image_path, '/'))
+                : $fallbackImages[$index % count($fallbackImages)];
+
+            return [
+                'id' => $product->id,
+                'title' => $product->name,
+                'image' => $imgPath,
+                'price' => $hasDiscount ? $discount : $price,
+                'original_price' => $hasDiscount ? $price : null,
+                'discount_percent' => $discountPct,
+                'top_seller' => $index % 2 === 1,
+            ];
+        });
+
+        $greatSavingsProducts = $mappedDbProducts->filter(fn ($p) => $p['discount_percent'] !== null)->take(6)->values();
+        if ($greatSavingsProducts->isEmpty()) {
+            $greatSavingsProducts = $mappedDbProducts->take(6)->values();
+        }
+        $topSellerProducts = $mappedDbProducts->take(6)->values();
+        $featuredProducts = $mappedDbProducts->take(12)->values();
+        $categoryCount = isset($dbCategories) && $dbCategories->isNotEmpty() ? $dbCategories->count() : 9;
     @endphp
 
     {{-- B Super Great Savings --}}
@@ -913,7 +841,7 @@
         <div class="bsuper-featured-header">
             <div>
                 <h2 class="bsuper-featured-title">Featured &amp; All Groceries</h2>
-                <p class="bsuper-featured-subtitle">Showing {{ count($featuredProducts) }} products in 9 categories</p>
+                <p class="bsuper-featured-subtitle">Showing {{ count($featuredProducts) }} products in {{ $categoryCount }} categories</p>
             </div>
 
             <div class="bsuper-featured-filters">

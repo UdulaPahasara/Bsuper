@@ -783,18 +783,21 @@
 <script>
     (function () {
         const tabs = Array.from(document.querySelectorAll('#orderFilterTabs .bsuper-order-tab'));
-        const cards = Array.from(document.querySelectorAll('#ordersList .bsuper-order-card'));
+        const ordersList = document.getElementById('ordersList');
         const searchInput = document.getElementById('orderSearchInput');
         const showingText = document.getElementById('ordersShowingText');
 
         let activeFilter = 'all';
 
         function filterOrders() {
+            const cards = Array.from(ordersList.querySelectorAll('.bsuper-order-card'));
             const query = searchInput.value.trim().toLowerCase();
             let visibleCount = 0;
 
             cards.forEach((card) => {
-                const matchesTab = activeFilter === 'all' || card.dataset.status === activeFilter;
+                const status = card.dataset.status;
+                const matchesTab = activeFilter === 'all'
+                    || (activeFilter === 'out_for_delivery' ? ['pending', 'confirmed', 'packed', 'out_for_delivery'].includes(status) : status === activeFilter);
                 const matchesSearch = !query || card.dataset.search.includes(query);
                 const show = matchesTab && matchesSearch;
                 card.style.display = show ? '' : 'none';
@@ -806,6 +809,121 @@
                 : `Showing 1-${visibleCount} of ${visibleCount} orders`;
         }
 
+        function mapStep(status) {
+            return { pending: 1, confirmed: 1, packed: 2, out_for_delivery: 3, delivered: 4 }[status] || 1;
+        }
+
+        function renderLiveOrders(orders) {
+            const totalEl = document.querySelector('.bsuper-stat-card--total .bsuper-stat-value');
+            const transitEl = document.querySelector('.bsuper-stat-card--transit .bsuper-stat-value');
+            const deliveredEl = document.querySelector('.bsuper-stat-card--delivered .bsuper-stat-value');
+
+            const inTransitCount = orders.filter((o) => ['pending', 'confirmed', 'packed', 'out_for_delivery'].includes(o.status)).length;
+            const deliveredCount = orders.filter((o) => o.status === 'delivered').length;
+            const cancelledCount = orders.filter((o) => o.status === 'cancelled').length;
+
+            if (totalEl) totalEl.textContent = orders.length;
+            if (transitEl) transitEl.textContent = inTransitCount;
+            if (deliveredEl) deliveredEl.textContent = deliveredCount;
+
+            const counts = { all: orders.length, out_for_delivery: inTransitCount, delivered: deliveredCount, cancelled: cancelledCount };
+            tabs.forEach((t) => {
+                const badge = t.querySelector('.bsuper-tab-count');
+                if (badge && counts[t.dataset.filter] !== undefined) badge.textContent = counts[t.dataset.filter];
+            });
+
+            if (!orders.length) {
+                ordersList.innerHTML = '<div class="bsuper-order-card"><p style="margin:0;color:#6B7280;font-size:14px;">You have no orders yet. <a href="{{ url('/products') }}" style="color:#358C19;font-weight:600;">Start shopping</a>.</p></div>';
+                filterOrders();
+                return;
+            }
+
+            ordersList.innerHTML = orders.map((order) => {
+                const step = mapStep(order.status);
+                const items = order.items || [];
+                const visibleItems = items.slice(0, 5);
+                const moreCount = Math.max(0, items.length - 5);
+                const badgeClass = order.status === 'delivered' ? 'bsuper-order-badge--delivered' : (order.status === 'cancelled' ? 'bsuper-order-badge--cancelled' : 'bsuper-order-badge--transit');
+                const canCancel = ['pending', 'confirmed'].includes(order.status);
+
+                return `
+                <article class="bsuper-order-card" data-status="${order.status}" data-search="${(order.order_number + ' ' + items.map((i) => i.product_name).join(' ')).toLowerCase()}">
+                    <div class="bsuper-order-header">
+                        <div class="bsuper-order-id-block">
+                            <div class="bsuper-order-id-row">
+                                <span class="bsuper-order-id">Order ID: #${order.order_number}</span>
+                                <span class="bsuper-order-badge ${badgeClass}">${order.status.replaceAll('_', ' ').toUpperCase()}</span>
+                            </div>
+                            <p class="bsuper-order-meta">Placed: ${new Date(order.created_at).toLocaleString()}</p>
+                        </div>
+                        <div class="bsuper-order-total-block">
+                            <span class="bsuper-order-total">Total: Rs. ${Number(order.total_amount).toFixed(2)}</span>
+                            <p class="bsuper-order-meta">Payment: ${order.payment_method.toUpperCase()} (${order.payment_status})</p>
+                        </div>
+                    </div>
+                    <div class="bsuper-order-items">
+                        ${visibleItems.map((item) => `
+                            <div class="bsuper-order-item-tile">
+                                <div class="bsuper-order-thumb-wrap">
+                                    <img src="${item.product?.image_url || '{{ asset('image/Product/MAGGI Coconut Milk Powder BIB, 300g.webp') }}'}" alt="" class="bsuper-order-thumb">
+                                    <span class="bsuper-order-qty-badge">&times;${item.quantity}</span>
+                                </div>
+                                <span class="bsuper-order-item-name">${item.product_name}</span>
+                            </div>`).join('')}
+                        ${moreCount > 0 ? `<div class="bsuper-order-more-tile"><span class="bsuper-order-more-dots">&bull;&bull;&bull;</span><span>+${moreCount} more</span></div>` : ''}
+                    </div>
+                    <div class="bsuper-order-footer">
+                        <div class="bsuper-order-estimate">
+                            <span class="bsuper-estimate-text ${order.status === 'delivered' ? 'is-delivered' : 'is-transit'}">
+                                ${order.delivery_person_name ? `Rider: ${order.delivery_person_name} (${order.delivery_person_phone || ''})` : `Step ${step} of 4`}
+                            </span>
+                        </div>
+                        <div class="bsuper-order-actions">
+                            ${canCancel ? `<button type="button" class="bsuper-btn-invoice" style="color:#DC2626;border-color:#FECACA;" onclick="cancelCustomerOrder(${order.id})">Cancel</button>` : ''}
+                            <button type="button" class="bsuper-btn-invoice" onclick="viewCustomerInvoice(${order.id})">View Invoice</button>
+                            <button type="button" class="bsuper-btn-details" style="border:none;background:transparent;cursor:pointer;" onclick="trackCustomerOrder(${order.id})">Track Order &rarr;</button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+
+            filterOrders();
+        }
+
+        window.viewCustomerInvoice = async (id) => {
+            try {
+                const res = await window.BSuper.api(`/api/orders/${id}/invoice`);
+                const inv = res.data;
+                window.BSuper.toast(`Invoice ${inv.invoice_number}: Total Rs. ${inv.totals.grand_total} (${inv.payment_status})`);
+            } catch (err) { window.BSuper.toast(err.message); }
+        };
+
+        window.trackCustomerOrder = async (id) => {
+            try {
+                const res = await window.BSuper.api(`/api/orders/${id}/tracking`);
+                const latest = (res.data.timeline || []).slice(-1)[0];
+                window.BSuper.toast(`Order ${res.data.order_number}: ${res.data.status.toUpperCase()} — ${latest?.note || ''}`);
+            } catch (err) { window.BSuper.toast(err.message); }
+        };
+
+        window.cancelCustomerOrder = async (id) => {
+            try {
+                await window.BSuper.api(`/api/orders/${id}/cancel`, { method: 'POST' });
+                window.BSuper.toast('Order cancelled.');
+                loadCustomerOrders();
+            } catch (err) { window.BSuper.toast(err.message); }
+        };
+
+        async function loadCustomerOrders() {
+            if (!window.BSuper.getToken()) return;
+            try {
+                const res = await window.BSuper.api('/api/orders');
+                renderLiveOrders(res.data || []);
+            } catch (err) {
+                window.BSuper.toast(err.message);
+            }
+        }
+
         tabs.forEach((tab) => {
             tab.addEventListener('click', () => {
                 activeFilter = tab.dataset.filter;
@@ -815,6 +933,7 @@
         });
 
         searchInput.addEventListener('input', filterOrders);
+        document.addEventListener('DOMContentLoaded', loadCustomerOrders);
     })();
 </script>
 @endpush

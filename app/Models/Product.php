@@ -69,6 +69,14 @@ class Product extends Model
                 return null;
             }
 
+            if (str_starts_with($this->image_path, 'http://') || str_starts_with($this->image_path, 'https://')) {
+                return $this->image_path;
+            }
+
+            if (str_starts_with($this->image_path, 'image/')) {
+                return asset($this->image_path);
+            }
+
             return Storage::disk('public')->url($this->image_path);
         });
     }

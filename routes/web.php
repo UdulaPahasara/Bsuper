@@ -1,13 +1,50 @@
 <?php
 
+use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 
 Route::get('/', function () {
-    return view('home');
+    $hasTables = Schema::hasTable('categories') && Schema::hasTable('products');
+
+    $categories = $hasTables
+        ? Category::query()->where('is_active', true)->orderBy('name')->get()
+        : collect();
+
+    $products = $hasTables
+        ? Product::query()->with('category')->where('is_active', true)->orderBy('id')->get()
+        : collect();
+
+    return view('home', [
+        'dbCategories' => $categories,
+        'dbProducts' => $products,
+    ]);
 });
 
 Route::get('/products', function () {
-    return view('products');
+    $hasTables = Schema::hasTable('categories') && Schema::hasTable('products');
+
+    $categories = $hasTables
+        ? Category::query()
+            ->withCount(['products' => fn ($q) => $q->where('is_active', true)])
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get()
+        : collect();
+
+    $products = $hasTables
+        ? Product::query()->with('category')->where('is_active', true)->orderBy('id')->get()
+        : collect();
+
+    return view('products', [
+        'dbCategories' => $categories,
+        'dbProducts' => $products,
+    ]);
+});
+
+Route::get('/cart', function () {
+    return view('cart');
 });
 
 Route::get('/orders', function () {
@@ -20,4 +57,12 @@ Route::get('/login', function () {
 
 Route::get('/signup', function () {
     return view('signup');
+});
+
+Route::get('/admin', function () {
+    return view('admin.dashboard');
+});
+
+Route::get('/admin/dashboard', function () {
+    return view('admin.dashboard');
 });

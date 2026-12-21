@@ -27,7 +27,10 @@ class CategoryController extends Controller
 
     public function store(StoreCategoryRequest $request): JsonResponse
     {
-        $category = $this->categoryService->create($request->validated());
+        $category = $this->categoryService->create(
+            $request->validated(),
+            $request->file('image'),
+        );
 
         return response()->json([
             'status' => 'success',
@@ -46,7 +49,11 @@ class CategoryController extends Controller
 
     public function update(UpdateCategoryRequest $request, Category $category): JsonResponse
     {
-        $updated = $this->categoryService->update($category, $request->validated());
+        $updated = $this->categoryService->update(
+            $category,
+            $request->validated(),
+            $request->file('image'),
+        );
 
         return response()->json([
             'status' => 'success',

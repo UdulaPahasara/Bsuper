@@ -124,6 +124,50 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        position: relative;
+    }
+
+    .bsuper-cart-badge {
+        position: absolute;
+        top: -7px;
+        right: -9px;
+        min-width: 17px;
+        height: 17px;
+        padding: 0 4px;
+        border-radius: 999px;
+        background-color: #358C19;
+        color: #FFFFFF;
+        font-size: 10px;
+        font-weight: 700;
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .bsuper-user-menu {
+        display: none;
+        align-items: center;
+        gap: 10px;
+        color: #FFFFFF;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .bsuper-logout-link {
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        background: transparent;
+        color: #FFFFFF;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .bsuper-logout-link:hover {
+        background: rgba(255, 255, 255, 0.15);
     }
 
     .bsuper-cart-icon {
@@ -290,9 +334,10 @@
                         alt="Cart"
                         class="bsuper-cart-icon"
                     >
+                    <span class="bsuper-cart-badge js-nav-cart-count">0</span>
                 </a>
 
-                <a href="{{ url('/signup') }}" class="bsuper-auth-link">
+                <a href="{{ url('/signup') }}" class="bsuper-auth-link js-nav-auth-guest">
                     <img
                         src="{{ asset('image/Nav icon/bx_user.png') }}"
                         alt=""
@@ -301,6 +346,11 @@
                     >
                     <span>Sign Up / Login</span>
                 </a>
+
+                <div class="bsuper-user-menu js-nav-auth-user">
+                    <span>Hi, <span class="js-nav-user-name">User</span></span>
+                    <button type="button" class="bsuper-logout-link" onclick="window.BSuper.logout()">Logout</button>
+                </div>
             </div>
 
             <button
@@ -353,9 +403,10 @@
                         alt="Cart"
                         class="bsuper-cart-icon"
                     >
+                    <span class="bsuper-cart-badge js-nav-cart-count">0</span>
                 </a>
 
-                <a href="{{ url('/signup') }}" class="bsuper-auth-link">
+                <a href="{{ url('/signup') }}" class="bsuper-auth-link js-nav-auth-guest">
                     <img
                         src="{{ asset('image/Nav icon/bx_user.png') }}"
                         alt=""
@@ -364,6 +415,11 @@
                     >
                     <span>Sign Up / Login</span>
                 </a>
+
+                <div class="bsuper-user-menu js-nav-auth-user">
+                    <span>Hi, <span class="js-nav-user-name">User</span></span>
+                    <button type="button" class="bsuper-logout-link" onclick="window.BSuper.logout()">Logout</button>
+                </div>
             </div>
         </div>
     @endunless

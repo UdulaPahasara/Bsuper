@@ -358,153 +358,53 @@
 
 @section('content')
 @php
-    $categories = [
-        ['slug' => 'all', 'name' => 'All', 'count' => 12],
-        ['slug' => 'fruits-vegetables', 'name' => 'Fruits & Vegetables', 'count' => 1],
-        ['slug' => 'dairy-eggs', 'name' => 'Dairy', 'count' => 3],
-        ['slug' => 'bakery', 'name' => 'Bakery', 'count' => 0],
-        ['slug' => 'beverages', 'name' => 'Beverages', 'count' => 3],
-        ['slug' => 'snacks', 'name' => 'Snacks', 'count' => 0],
-        ['slug' => 'meat-seafood', 'name' => 'Meat & Seafood', 'count' => 1],
-        ['slug' => 'personal-care', 'name' => 'Personal Care', 'count' => 1],
-        ['slug' => 'household', 'name' => 'Household', 'count' => 1],
-        ['slug' => 'grocery-essentials', 'name' => 'Grocery Essentials', 'count' => 2],
+    $fallbackImages = [
+        'image/Product/SUNQUICK Orange,700ml.webp',
+        'image/Product/COCA COLA, 1.5l.webp',
+        'image/Product/MAGGI Coconut Milk Powder BIB, 300g.webp',
+        'image/Product/CHELLO Strawberry Drinking Yoghurt, 180ml.webp',
+        'image/Product/WATAWALA Tea Pouch, 400g.webp',
+        'image/Product/BIG Onions.webp',
+        'image/Product/Anchor Newdale Yoghurt Strawberry, 80G.webp',
+        'image/Product/ReadDhal 1.webp',
+        'image/Product/Surf Excel with Comfort Powder, 1kg.webp',
+        'image/Product/AMBEWELA Set Yoghurt, 80g.webp',
+        'image/Product/KHOMBASoapOriginal5In1-3010649 1.webp',
+        'image/Product/ChickenBreast_Bonein 1.webp',
     ];
 
-    $catalogProducts = [
-        [
-            'id' => 10,
-            'title' => 'SUNQUICK Orange,700ml',
-            'category' => 'beverages',
-            'image' => 'image/Product/SUNQUICK Orange,700ml.webp',
-            'price' => 1420.00,
-            'original_price' => null,
-            'discount_percent' => null,
-            'top_seller' => true,
-            'in_stock' => true,
-        ],
-        [
-            'id' => 6,
-            'title' => 'COCA COLA, 1.5l',
-            'category' => 'beverages',
-            'image' => 'image/Product/COCA COLA, 1.5l.webp',
-            'price' => 335.00,
-            'original_price' => 420.00,
-            'discount_percent' => 20,
-            'top_seller' => false,
-            'in_stock' => true,
-        ],
-        [
-            'id' => 1,
-            'title' => 'MAGGI Coconut Milk Powder BIB, 300g',
-            'category' => 'grocery-essentials',
-            'image' => 'image/Product/MAGGI Coconut Milk Powder BIB, 300g.webp',
-            'price' => 880.00,
-            'original_price' => 1100.00,
-            'discount_percent' => 20,
-            'top_seller' => false,
-            'in_stock' => true,
-        ],
-        [
-            'id' => 12,
-            'title' => 'CHELLO Strawberry Drinking Yoghurt, 180ml',
-            'category' => 'dairy-eggs',
-            'image' => 'image/Product/CHELLO Strawberry Drinking Yoghurt, 180ml.webp',
-            'price' => 420.00,
-            'original_price' => null,
-            'discount_percent' => null,
-            'top_seller' => true,
-            'in_stock' => true,
-        ],
-        [
-            'id' => 2,
-            'title' => 'WATAWALA Tea Pouch, 400g',
-            'category' => 'beverages',
-            'image' => 'image/Product/WATAWALA Tea Pouch, 400g.webp',
-            'price' => 910.00,
-            'original_price' => 1210.00,
-            'discount_percent' => 25,
-            'top_seller' => false,
-            'in_stock' => true,
-        ],
-        [
-            'id' => 11,
-            'title' => 'BIG Onions',
-            'category' => 'fruits-vegetables',
-            'image' => 'image/Product/BIG Onions.webp',
-            'price' => 420.00,
-            'original_price' => null,
-            'discount_percent' => null,
-            'top_seller' => true,
-            'in_stock' => true,
-        ],
-        [
-            'id' => 3,
-            'title' => 'Anchor Newdale Yoghurt Strawberry, 80G',
-            'category' => 'dairy-eggs',
-            'image' => 'image/Product/Anchor Newdale Yoghurt Strawberry, 80G.webp',
-            'price' => 80.00,
-            'original_price' => 90.00,
-            'discount_percent' => 11,
-            'top_seller' => false,
-            'in_stock' => true,
-        ],
-        [
-            'id' => 7,
-            'title' => 'SPAR SAVEMOR Red Dhal, 1kg',
-            'category' => 'grocery-essentials',
-            'image' => 'image/Product/ReadDhal 1.webp',
-            'price' => 332.00,
-            'original_price' => null,
-            'discount_percent' => null,
-            'top_seller' => true,
-            'in_stock' => true,
-        ],
-        [
-            'id' => 5,
-            'title' => 'Surf Excel with Comfort Powder, 1kg',
-            'category' => 'household',
-            'image' => 'image/Product/Surf Excel with Comfort Powder, 1kg.webp',
-            'price' => 430.00,
-            'original_price' => 590.00,
-            'discount_percent' => 27,
-            'top_seller' => false,
-            'in_stock' => true,
-        ],
-        [
-            'id' => 8,
-            'title' => 'AMBEWELA Set Yoghurt, 80g',
-            'category' => 'dairy-eggs',
-            'image' => 'image/Product/AMBEWELA Set Yoghurt, 80g.webp',
-            'price' => 80.00,
-            'original_price' => null,
-            'discount_percent' => null,
-            'top_seller' => true,
-            'in_stock' => true,
-        ],
-        [
-            'id' => 4,
-            'title' => 'KHOMBA Soap Original 5 in 1',
-            'category' => 'personal-care',
-            'image' => 'image/Product/KHOMBASoapOriginal5In1-3010649 1.webp',
-            'price' => 540.00,
-            'original_price' => 675.00,
-            'discount_percent' => 20,
-            'top_seller' => false,
-            'in_stock' => true,
-        ],
-        [
-            'id' => 9,
-            'title' => 'CHICKEN Breast Bone-In',
-            'category' => 'meat-seafood',
-            'image' => 'image/Product/ChickenBreast_Bonein 1.webp',
-            'price' => 1590.00,
-            'original_price' => 1790.00,
-            'discount_percent' => 11,
-            'top_seller' => true,
-            'in_stock' => true,
-        ],
-    ];
+    $catalogProducts = collect($dbProducts ?? [])->values()->map(function ($product, $index) use ($fallbackImages) {
+        $price = (float) $product->price;
+        $discount = $product->discount_price !== null ? (float) $product->discount_price : null;
+        $hasDiscount = $discount !== null && $discount < $price;
+        $discountPct = $hasDiscount && $price > 0 ? (int) round((($price - $discount) / $price) * 100) : null;
+
+        $imgPath = $product->image_path
+            ? (str_starts_with($product->image_path, 'image/') ? $product->image_path : 'storage/' . ltrim($product->image_path, '/'))
+            : $fallbackImages[$index % count($fallbackImages)];
+
+        return [
+            'id' => $product->id,
+            'title' => $product->name,
+            'category' => $product->category?->slug ?? 'all',
+            'image' => $imgPath,
+            'price' => $hasDiscount ? $discount : $price,
+            'original_price' => $hasDiscount ? $price : null,
+            'discount_percent' => $discountPct,
+            'top_seller' => $index % 2 === 1,
+            'in_stock' => (int) $product->stock_qty > 0,
+        ];
+    })->all();
+
+    $categories = collect([
+        ['slug' => 'all', 'name' => 'All', 'count' => count($catalogProducts)],
+    ])->merge(
+        collect($dbCategories ?? [])->map(fn ($cat) => [
+            'slug' => $cat->slug,
+            'name' => $cat->name,
+            'count' => (int) ($cat->products_count ?? 0),
+        ])
+    )->all();
 
     $initialCategory = request('category', 'all');
     $initialSearch = trim((string) request('search', ''));
