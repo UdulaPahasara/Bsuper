@@ -240,6 +240,10 @@
     }
 </style>
 
+@php
+    $isAuthPage = request()->is('login', 'signup');
+@endphp
+
 <header class="bsuper-navbar-wrapper">
     <nav class="bsuper-navbar" aria-label="Main Navigation">
         <div class="bsuper-navbar-left">
@@ -251,112 +255,118 @@
                 >
             </a>
 
-            <ul class="bsuper-nav-links">
+            @unless ($isAuthPage)
+                <ul class="bsuper-nav-links">
+                    <li><a href="{{ url('/') }}" class="bsuper-nav-link">Home</a></li>
+                    <li><a href="{{ url('/products') }}" class="bsuper-nav-link">Products</a></li>
+                    <li><a href="{{ url('/orders') }}" class="bsuper-nav-link">My Orders</a></li>
+                </ul>
+            @endunless
+        </div>
+
+        @unless ($isAuthPage)
+            <form action="{{ url('/products') }}" method="GET" class="bsuper-search-form" role="search">
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ request('search') }}"
+                    placeholder="Search items..."
+                    class="bsuper-search-input"
+                    aria-label="Search items"
+                >
+                <button type="submit" class="bsuper-search-btn">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <span>Search</span>
+                </button>
+            </form>
+
+            <div class="bsuper-navbar-actions">
+                <a href="{{ url('/cart') }}" class="bsuper-cart-link" aria-label="Shopping Cart">
+                    <img
+                        src="{{ asset('image/Nav icon/Group 3.png') }}"
+                        alt="Cart"
+                        class="bsuper-cart-icon"
+                    >
+                </a>
+
+                <a href="{{ url('/signup') }}" class="bsuper-auth-link">
+                    <img
+                        src="{{ asset('image/Nav icon/bx_user.png') }}"
+                        alt=""
+                        class="bsuper-user-icon"
+                        aria-hidden="true"
+                    >
+                    <span>Sign Up / Login</span>
+                </a>
+            </div>
+
+            <button
+                type="button"
+                class="bsuper-hamburger"
+                aria-label="Toggle navigation menu"
+                aria-expanded="false"
+                aria-controls="bsuperMobileMenu"
+                onclick="const m = document.getElementById('bsuperMobileMenu'); const open = m.classList.toggle('is-open'); this.setAttribute('aria-expanded', String(open));"
+            >
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        @endunless
+    </nav>
+
+    @unless ($isAuthPage)
+        <div id="bsuperMobileMenu" class="bsuper-mobile-menu">
+            <form action="{{ url('/products') }}" method="GET" class="bsuper-search-form" style="width: 100%;" role="search">
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ request('search') }}"
+                    placeholder="Search items..."
+                    class="bsuper-search-input"
+                    aria-label="Search items"
+                >
+                <button type="submit" class="bsuper-search-btn">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <span>Search</span>
+                </button>
+            </form>
+
+            <ul class="bsuper-mobile-links">
                 <li><a href="{{ url('/') }}" class="bsuper-nav-link">Home</a></li>
                 <li><a href="{{ url('/products') }}" class="bsuper-nav-link">Products</a></li>
                 <li><a href="{{ url('/orders') }}" class="bsuper-nav-link">My Orders</a></li>
             </ul>
+
+            <div class="bsuper-mobile-actions">
+                <a href="{{ url('/cart') }}" class="bsuper-cart-link" aria-label="Shopping Cart">
+                    <img
+                        src="{{ asset('image/Nav icon/Group 3.png') }}"
+                        alt="Cart"
+                        class="bsuper-cart-icon"
+                    >
+                </a>
+
+                <a href="{{ url('/signup') }}" class="bsuper-auth-link">
+                    <img
+                        src="{{ asset('image/Nav icon/bx_user.png') }}"
+                        alt=""
+                        class="bsuper-user-icon"
+                        aria-hidden="true"
+                    >
+                    <span>Sign Up / Login</span>
+                </a>
+            </div>
         </div>
-
-        <form action="{{ url('/products') }}" method="GET" class="bsuper-search-form" role="search">
-            <input
-                type="text"
-                name="search"
-                value="{{ request('search') }}"
-                placeholder="Search items..."
-                class="bsuper-search-input"
-                aria-label="Search items"
-            >
-            <button type="submit" class="bsuper-search-btn">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-                <span>Search</span>
-            </button>
-        </form>
-
-        <div class="bsuper-navbar-actions">
-            <a href="{{ url('/cart') }}" class="bsuper-cart-link" aria-label="Shopping Cart">
-                <img
-                    src="{{ asset('image/Nav icon/Group 3.png') }}"
-                    alt="Cart"
-                    class="bsuper-cart-icon"
-                >
-            </a>
-
-            <a href="{{ url('/login') }}" class="bsuper-auth-link">
-                <img
-                    src="{{ asset('image/Nav icon/bx_user.png') }}"
-                    alt=""
-                    class="bsuper-user-icon"
-                    aria-hidden="true"
-                >
-                <span>Sign Up / Login</span>
-            </a>
-        </div>
-
-        <button
-            type="button"
-            class="bsuper-hamburger"
-            aria-label="Toggle navigation menu"
-            aria-expanded="false"
-            aria-controls="bsuperMobileMenu"
-            onclick="const m = document.getElementById('bsuperMobileMenu'); const open = m.classList.toggle('is-open'); this.setAttribute('aria-expanded', String(open));"
-        >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <line x1="3" y1="12" x2="21" y2="12"></line>
-                <line x1="3" y1="18" x2="21" y2="18"></line>
-            </svg>
-        </button>
-    </nav>
-
-    <div id="bsuperMobileMenu" class="bsuper-mobile-menu">
-        <form action="{{ url('/products') }}" method="GET" class="bsuper-search-form" style="width: 100%;" role="search">
-            <input
-                type="text"
-                name="search"
-                value="{{ request('search') }}"
-                placeholder="Search items..."
-                class="bsuper-search-input"
-                aria-label="Search items"
-            >
-            <button type="submit" class="bsuper-search-btn">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-                <span>Search</span>
-            </button>
-        </form>
-
-        <ul class="bsuper-mobile-links">
-            <li><a href="{{ url('/') }}" class="bsuper-nav-link">Home</a></li>
-            <li><a href="{{ url('/products') }}" class="bsuper-nav-link">Products</a></li>
-            <li><a href="{{ url('/orders') }}" class="bsuper-nav-link">My Orders</a></li>
-        </ul>
-
-        <div class="bsuper-mobile-actions">
-            <a href="{{ url('/cart') }}" class="bsuper-cart-link" aria-label="Shopping Cart">
-                <img
-                    src="{{ asset('image/Nav icon/Group 3.png') }}"
-                    alt="Cart"
-                    class="bsuper-cart-icon"
-                >
-            </a>
-
-            <a href="{{ url('/login') }}" class="bsuper-auth-link">
-                <img
-                    src="{{ asset('image/Nav icon/bx_user.png') }}"
-                    alt=""
-                    class="bsuper-user-icon"
-                    aria-hidden="true"
-                >
-                <span>Sign Up / Login</span>
-            </a>
-        </div>
-    </div>
+    @endunless
 </header>
 
 <script>
