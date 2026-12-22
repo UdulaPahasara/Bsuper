@@ -577,6 +577,7 @@
             <button type="button" class="admin-nav-btn" data-tab="orders">Orders &amp; Delivery</button>
             <button type="button" class="admin-nav-btn" data-tab="inventory">Inventory &amp; Stock</button>
             <button type="button" class="admin-nav-btn" data-tab="catalog">Products &amp; Categories</button>
+            <button type="button" class="admin-nav-btn" data-tab="customers">Customers</button>
         </nav>
 
         <div class="admin-sidebar-footer">
@@ -834,6 +835,37 @@
                     </div>
                 </div>
             </section>
+
+            {{-- Customers Tab --}}
+            <section class="admin-tab-panel" id="tab-customers">
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h2 class="admin-card-title">Customer Management</h2>
+                        <div class="admin-toolbar">
+                            <input type="text" id="customerSearchFilter" class="admin-input" placeholder="Search name, email, or phone...">
+                            <button type="button" class="admin-btn admin-btn-primary" id="refreshCustomersBtn">Search</button>
+                        </div>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Orders</th>
+                                    <th>Total Spent</th>
+                                    <th>Joined</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTableBody">
+                                <tr><td colspan="7">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 </div>
@@ -1018,6 +1050,19 @@
     </div>
 </div>
 
+{{-- Customer Details Modal --}}
+<div class="admin-modal-backdrop" id="customerModal">
+    <div class="admin-modal" style="max-width: 560px;">
+        <div class="admin-modal-header">
+            <h3 class="admin-modal-title" id="customerModalTitle">Customer Details</h3>
+            <button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" onclick="closeModal('customerModal')">Close</button>
+        </div>
+        <div id="customerModalBody" style="font-size: 13px; color: #374151; display: flex; flex-direction: column; gap: 14px; max-height: 70vh; overflow-y: auto;">
+            Loading...
+        </div>
+    </div>
+</div>
+
 <div class="admin-toast" id="adminToast"></div>
 
 <script>
@@ -1044,6 +1089,7 @@
             orders: 'Orders & Delivery Management',
             inventory: 'Inventory & Stock Management',
             catalog: 'Products & Categories',
+            customers: 'Customer Management',
         };
         document.getElementById('adminPageTitle').textContent = titles[tabName] || 'Admin Dashboard';
         document.querySelectorAll('.admin-nav-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.tab === tabName));
@@ -1092,17 +1138,19 @@
         document.getElementById('adminUserLabel').textContent = state.user.name || 'Admin';
 
         try {
-            const [ordersRes, invRes, adjRes, catsRes] = await Promise.all([
+            const [ordersRes, invRes, adjRes, catsRes, custRes] = await Promise.all([
                 apiFetch('/api/admin/orders'),
                 apiFetch('/api/admin/inventory'),
                 apiFetch('/api/admin/inventory/adjustments'),
                 apiFetch('/api/categories'),
+                apiFetch('/api/admin/customers'),
             ]);
 
             const orders = ordersRes.data || [];
             const inv = invRes.data || { summary: {}, products: [] };
             const adjustments = adjRes.data || [];
             const categories = catsRes.data || [];
+            const customers = custRes.data || [];
 
             // KPIs
             document.getElementById('kpiTotalOrders').textContent = orders.length;
@@ -1115,6 +1163,7 @@
             renderOrders(orders);
             renderInventory(inv.products || [], adjustments);
             renderCatalog(categories, inv.products || []);
+            renderCustomers(customers);
         } catch (err) {
             showToast(err.message);
         }
@@ -1296,6 +1345,79 @@
 
     bindImagePreview('catImage', 'catImagePreview', 'catImageName', 'Click to upload category image');
     bindImagePreview('prodImage', 'prodImagePreview', 'prodImageName', 'Click to upload product image');
+
+    function renderCustomers(customers) {
+        document.getElementById('customersTableBody').innerHTML = customers.length
+            ? customers.map((c) => `
+                <tr>
+                    <td><strong>${c.name}</strong></td>
+                    <td>${c.email}</td>
+                    <td>${c.phone || '—'}</td>
+                    <td>${c.orders_count ?? 0}</td>
+                    <td>Rs. ${Number(c.total_spent || 0).toFixed(2)}</td>
+                    <td>${c.created_at ? new Date(c.created_at).toLocaleDateString() : '—'}</td>
+                    <td>
+                        <div class="admin-toolbar">
+                            <button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" onclick="viewCustomer(${c.id})">View</button>
+                            <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" onclick="deleteCustomer(${c.id})">Delete</button>
+                        </div>
+                    </td>
+                </tr>`).join('')
+            : '<tr><td colspan="7">No customers found.</td></tr>';
+    }
+
+    window.viewCustomer = async (id) => {
+        try {
+            const res = await apiFetch(`/api/admin/customers/${id}`);
+            const c = res.data;
+            document.getElementById('customerModalTitle').textContent = c.name;
+            const addressesHtml = (c.addresses || []).length
+                ? c.addresses.map((a) => `<div style="padding:8px 10px;border:1px solid #E5E7EB;border-radius:6px;margin-top:6px;">
+                    <strong>${a.recipient_name}</strong> (${a.phone})${a.is_default ? ' <span class="admin-badge admin-badge--delivered">Default</span>' : ''}<br>
+                    ${a.address_line}, ${a.city} ${a.postal_code}
+                </div>`).join('')
+                : '<p style="color:#6B7280;margin:4px 0;">No saved addresses.</p>';
+
+            const ordersHtml = (c.orders || []).length
+                ? c.orders.map((o) => `<div style="display:flex;justify-content:space-between;padding:8px 10px;border:1px solid #E5E7EB;border-radius:6px;margin-top:6px;">
+                    <span><strong>${o.order_number}</strong> &bull; ${o.status}</span>
+                    <span>Rs. ${Number(o.total_amount).toFixed(2)}</span>
+                </div>`).join('')
+                : '<p style="color:#6B7280;margin:4px 0;">No orders placed yet.</p>';
+
+            document.getElementById('customerModalBody').innerHTML = `
+                <div>
+                    <div><strong>Email:</strong> ${c.email}</div>
+                    <div><strong>Phone:</strong> ${c.phone || '—'}</div>
+                    <div><strong>Orders:</strong> ${c.orders_count ?? 0} &bull; <strong>Total Spent:</strong> Rs. ${Number(c.total_spent || 0).toFixed(2)}</div>
+                </div>
+                <div>
+                    <strong>Saved Addresses</strong>
+                    ${addressesHtml}
+                </div>
+                <div>
+                    <strong>Recent Orders</strong>
+                    ${ordersHtml}
+                </div>`;
+            openModal('customerModal');
+        } catch (err) { showToast(err.message); }
+    };
+
+    window.deleteCustomer = async (id) => {
+        try {
+            await apiFetch(`/api/admin/customers/${id}`, { method: 'DELETE' });
+            showToast('Customer deleted.');
+            loadDashboard();
+        } catch (err) { showToast(err.message); }
+    };
+
+    document.getElementById('refreshCustomersBtn').addEventListener('click', async () => {
+        try {
+            const q = document.getElementById('customerSearchFilter').value.trim();
+            const res = await apiFetch(`/api/admin/customers?search=${encodeURIComponent(q)}`);
+            renderCustomers(res.data || []);
+        } catch (err) { showToast(err.message); }
+    });
 
     window.openStatusModal = (id, current) => {
         document.getElementById('statusOrderId').value = id;

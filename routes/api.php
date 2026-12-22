@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AddressController;
+use App\Http\Controllers\Api\AdminCustomerController;
 use App\Http\Controllers\Api\AdminInventoryController;
 use App\Http\Controllers\Api\AdminOrderController;
 use App\Http\Controllers\Api\AuthController;
@@ -77,6 +78,10 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::get('/inventory/low-stock', [AdminInventoryController::class, 'lowStock']);
     Route::get('/inventory/adjustments', [AdminInventoryController::class, 'adjustments']);
     Route::post('/inventory/adjustments', [AdminInventoryController::class, 'adjust']);
+
+    Route::get('/customers', [AdminCustomerController::class, 'index']);
+    Route::get('/customers/{customer}', [AdminCustomerController::class, 'show']);
+    Route::delete('/customers/{customer}', [AdminCustomerController::class, 'destroy']);
 });
 
 Route::post('/webhooks/directpay', [DirectPayWebhookController::class, 'handle']);

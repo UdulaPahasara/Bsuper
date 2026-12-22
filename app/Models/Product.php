@@ -77,7 +77,7 @@ class Product extends Model
                 return asset($this->image_path);
             }
 
-            return Storage::disk('public')->url($this->image_path);
+            return asset('storage/' . ltrim($this->image_path, '/'));
         });
     }
 
