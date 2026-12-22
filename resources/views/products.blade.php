@@ -358,36 +358,17 @@
 
 @section('content')
 @php
-    $fallbackImages = [
-        'image/Product/SUNQUICK Orange,700ml.webp',
-        'image/Product/COCA COLA, 1.5l.webp',
-        'image/Product/MAGGI Coconut Milk Powder BIB, 300g.webp',
-        'image/Product/CHELLO Strawberry Drinking Yoghurt, 180ml.webp',
-        'image/Product/WATAWALA Tea Pouch, 400g.webp',
-        'image/Product/BIG Onions.webp',
-        'image/Product/Anchor Newdale Yoghurt Strawberry, 80G.webp',
-        'image/Product/ReadDhal 1.webp',
-        'image/Product/Surf Excel with Comfort Powder, 1kg.webp',
-        'image/Product/AMBEWELA Set Yoghurt, 80g.webp',
-        'image/Product/KHOMBASoapOriginal5In1-3010649 1.webp',
-        'image/Product/ChickenBreast_Bonein 1.webp',
-    ];
-
-    $catalogProducts = collect($dbProducts ?? [])->values()->map(function ($product, $index) use ($fallbackImages) {
+    $catalogProducts = collect($dbProducts ?? [])->values()->map(function ($product, $index) {
         $price = (float) $product->price;
         $discount = $product->discount_price !== null ? (float) $product->discount_price : null;
         $hasDiscount = $discount !== null && $discount < $price;
         $discountPct = $hasDiscount && $price > 0 ? (int) round((($price - $discount) / $price) * 100) : null;
 
-        $imgPath = $product->image_path
-            ? (str_starts_with($product->image_path, 'image/') ? $product->image_path : 'storage/' . ltrim($product->image_path, '/'))
-            : $fallbackImages[$index % count($fallbackImages)];
-
         return [
             'id' => $product->id,
             'title' => $product->name,
             'category' => $product->category?->slug ?? 'all',
-            'image' => $imgPath,
+            'image' => $product->image_url,
             'price' => $hasDiscount ? $discount : $price,
             'original_price' => $hasDiscount ? $price : null,
             'discount_percent' => $discountPct,
@@ -396,16 +377,22 @@
         ];
     })->all();
 
+    $nonEmptyCategories = collect($dbCategories ?? [])
+        ->filter(fn ($cat) => (int) ($cat->products_count ?? 0) > 0)
+        ->sortByDesc(fn ($cat) => (int) ($cat->products_count ?? 0))
+        ->values();
+
     $categories = collect([
         ['slug' => 'all', 'name' => 'All', 'count' => count($catalogProducts)],
     ])->merge(
-        collect($dbCategories ?? [])->map(fn ($cat) => [
+        $nonEmptyCategories->map(fn ($cat) => [
             'slug' => $cat->slug,
             'name' => $cat->name,
             'count' => (int) ($cat->products_count ?? 0),
         ])
     )->all();
 
+    $maxCatalogPrice = max(5000, (int) ceil((collect($catalogProducts)->max('price') ?? 5000) / 500) * 500);
     $initialCategory = request('category', 'all');
     $initialSearch = trim((string) request('search', ''));
     $initialDeals = request('filter') === 'deals';
@@ -428,21 +415,31 @@
         </div>
 
         <div class="bsuper-cat-pills" id="categoryPills">
-            @foreach ($categories as $cat)
+            @foreach ($categories as $idx => $cat)
+                @php
+                    $isTopPill = $idx < 10 || $initialCategory === $cat['slug'];
+                @endphp
                 <button
                     type="button"
-                    class="bsuper-cat-pill {{ $initialCategory === $cat['slug'] ? 'is-active' : '' }}"
+                    class="bsuper-cat-pill {{ $initialCategory === $cat['slug'] ? 'is-active' : '' }} {{ $isTopPill ? '' : 'is-extra-cat' }}"
                     data-category="{{ $cat['slug'] }}"
+                    @if (! $isTopPill) style="display: none;" @endif
                 >
                     {{ $cat['name'] }} ({{ $cat['count'] }})
                 </button>
             @endforeach
+
+            @if (count($categories) > 10)
+                <button type="button" id="toggleMoreCatsBtn" class="bsuper-cat-pill" style="border-style: dashed; color: #358C19; border-color: #358C19;">
+                    + {{ count($categories) - 10 }} More
+                </button>
+            @endif
         </div>
 
         <div class="bsuper-filter-box">
             <div class="bsuper-filter-left">
                 <div class="bsuper-price-label">
-                    Price Range: <strong id="priceRangeValue">Max Rs. 5,000.00</strong>
+                    Price Range: <strong id="priceRangeValue">Max Rs. {{ number_format($maxCatalogPrice, 2) }}</strong>
                 </div>
 
                 <div class="bsuper-range-wrap">
@@ -451,20 +448,20 @@
                         id="priceRangeSlider"
                         class="bsuper-range-input"
                         min="0"
-                        max="5000"
+                        max="{{ $maxCatalogPrice }}"
                         step="50"
-                        value="5000"
+                        value="{{ $maxCatalogPrice }}"
                         aria-label="Maximum price filter"
                     >
                     <div class="bsuper-range-bounds">
                         <span>Rs. 0</span>
-                        <span>Rs. 5,000</span>
+                        <span>Rs. {{ number_format($maxCatalogPrice) }}</span>
                     </div>
                 </div>
 
                 <div class="bsuper-checkbox-row">
                     <label class="bsuper-check-label">
-                        <input type="checkbox" id="filterInStock" class="bsuper-check-input" checked>
+                        <input type="checkbox" id="filterInStock" class="bsuper-check-input">
                         <span>In Stock Only</span>
                     </label>
                     <label class="bsuper-check-label">
@@ -479,6 +476,14 @@
             </div>
 
             <div class="bsuper-filter-right">
+                <select id="categorySelect" class="bsuper-sort-select" aria-label="Filter by category">
+                    @foreach ($categories as $cat)
+                        <option value="{{ $cat['slug'] }}" {{ $initialCategory === $cat['slug'] ? 'selected' : '' }}>
+                            {{ $cat['name'] }} ({{ $cat['count'] }})
+                        </option>
+                    @endforeach
+                </select>
+
                 <select id="sortSelect" class="bsuper-sort-select" aria-label="Sort products">
                     <option value="featured">Sort: Featured</option>
                     <option value="price_asc">Price: Low to High</option>
@@ -534,7 +539,9 @@
     (function () {
         const grid = document.getElementById('catalogGrid');
         const items = Array.from(grid.querySelectorAll('.bsuper-catalog-item'));
-        const pills = Array.from(document.querySelectorAll('.bsuper-cat-pill'));
+        const pills = Array.from(document.querySelectorAll('#categoryPills .bsuper-cat-pill[data-category]'));
+        const toggleMoreCatsBtn = document.getElementById('toggleMoreCatsBtn');
+        const categorySelect = document.getElementById('categorySelect');
         const priceSlider = document.getElementById('priceRangeSlider');
         const priceValue = document.getElementById('priceRangeValue');
         const inStockCheckbox = document.getElementById('filterInStock');
@@ -544,9 +551,41 @@
         const resetBtn = document.getElementById('resetFiltersBtn');
         const chipsContainer = document.getElementById('activeChips');
         const countText = document.getElementById('catalogCountText');
+        const paginationEl = document.getElementById('catalogPagination');
 
+        const PER_PAGE = 24;
+        const DEFAULT_MAX_PRICE = {{ $maxCatalogPrice }};
+        let currentPage = 1;
         let activeCategory = @json($initialCategory);
         let searchQuery = @json(strtolower($initialSearch));
+        const totalCategories = Math.max(1, pills.length - 1);
+
+        function setCategory(slug) {
+            activeCategory = slug || 'all';
+            pills.forEach((p) => {
+                const isMatch = p.dataset.category === activeCategory;
+                p.classList.toggle('is-active', isMatch);
+                if (isMatch && p.classList.contains('is-extra-cat')) {
+                    p.style.display = '';
+                }
+            });
+            if (categorySelect) {
+                categorySelect.value = activeCategory;
+            }
+            applyFilters(true);
+        }
+
+        if (toggleMoreCatsBtn) {
+            let expanded = false;
+            toggleMoreCatsBtn.addEventListener('click', () => {
+                expanded = !expanded;
+                document.querySelectorAll('.bsuper-cat-pill.is-extra-cat').forEach((el) => {
+                    el.style.display = (expanded || el.dataset.category === activeCategory) ? '' : 'none';
+                });
+                const extraCount = document.querySelectorAll('.bsuper-cat-pill.is-extra-cat').length;
+                toggleMoreCatsBtn.textContent = expanded ? 'Show Less' : `+ ${extraCount} More`;
+            });
+        }
 
         function formatCurrency(val) {
             return 'Rs. ' + Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -579,10 +618,46 @@
             )).join('');
         }
 
-        function applyFilters() {
+        function renderPagination(totalItems) {
+            const totalPages = Math.max(1, Math.ceil(totalItems / PER_PAGE));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            if (totalItems === 0 || totalPages <= 1) {
+                paginationEl.innerHTML = '';
+                return;
+            }
+
+            const pages = [];
+            const delta = 2;
+            const left = Math.max(2, currentPage - delta);
+            const right = Math.min(totalPages - 1, currentPage + delta);
+
+            pages.push(1);
+            if (left > 2) pages.push('...');
+            for (let i = left; i <= right; i++) pages.push(i);
+            if (right < totalPages - 1) pages.push('...');
+            if (totalPages > 1) pages.push(totalPages);
+
+            let html = `<button type="button" class="bsuper-page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>&lsaquo; Previous</button>`;
+            pages.forEach((p) => {
+                if (p === '...') {
+                    html += `<span class="bsuper-page-btn" style="cursor:default;">&hellip;</span>`;
+                } else {
+                    html += `<button type="button" class="bsuper-page-btn ${p === currentPage ? 'is-active' : ''}" data-page="${p}">${p}</button>`;
+                }
+            });
+            html += `<button type="button" class="bsuper-page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>Next &rsaquo;</button>`;
+
+            paginationEl.innerHTML = html;
+        }
+
+        function applyFilters(resetPage = true) {
+            if (resetPage) currentPage = 1;
+
             const maxPrice = Number(priceSlider.value);
             priceValue.textContent = 'Max ' + formatCurrency(maxPrice);
 
+            const searchWords = searchQuery.split(/\s+/).filter(Boolean);
             const visible = [];
             items.forEach((el) => {
                 const matchesCat = activeCategory === 'all' || el.dataset.category === activeCategory;
@@ -590,12 +665,12 @@
                 const matchesStock = !inStockCheckbox.checked || el.dataset.inStock === '1';
                 const matchesSale = !onSaleCheckbox.checked || el.dataset.onSale === '1';
                 const matchesTop = !topSellersCheckbox.checked || el.dataset.topSeller === '1';
-                const matchesSearch = !searchQuery || el.dataset.title.includes(searchQuery);
+                const matchesSearch = searchWords.length === 0 || searchWords.every((w) => el.dataset.title.includes(w));
 
-                const show = matchesCat && matchesPrice && matchesStock && matchesSale && matchesTop && matchesSearch;
-                el.style.display = show ? '' : 'none';
-                if (show) {
+                if (matchesCat && matchesPrice && matchesStock && matchesSale && matchesTop && matchesSearch) {
                     visible.push(el);
+                } else {
+                    el.style.display = 'none';
                 }
             });
 
@@ -608,6 +683,15 @@
             });
             visible.forEach((el) => grid.appendChild(el));
 
+            const totalPages = Math.max(1, Math.ceil(visible.length / PER_PAGE));
+            if (currentPage > totalPages) currentPage = totalPages;
+            const startIdx = (currentPage - 1) * PER_PAGE;
+            const endIdx = startIdx + PER_PAGE;
+
+            visible.forEach((el, idx) => {
+                el.style.display = (idx >= startIdx && idx < endIdx) ? '' : 'none';
+            });
+
             let emptyMsg = grid.querySelector('.bsuper-empty-state');
             if (visible.length === 0) {
                 if (!emptyMsg) {
@@ -616,25 +700,39 @@
                     emptyMsg.textContent = 'No groceries match your current filters.';
                     grid.appendChild(emptyMsg);
                 }
-            } else if (emptyMsg) {
-                emptyMsg.remove();
+                countText.textContent = `Showing 0 products in ${totalCategories} categories`;
+            } else {
+                if (emptyMsg) emptyMsg.remove();
+                const shownFrom = startIdx + 1;
+                const shownTo = Math.min(endIdx, visible.length);
+                countText.textContent = `Showing ${shownFrom}-${shownTo} of ${visible.length} products in ${totalCategories} categories`;
             }
 
-            countText.textContent = `Showing ${visible.length} products in 9 categories`;
+            renderPagination(visible.length);
             renderChips();
         }
 
-        pills.forEach((pill) => {
-            pill.addEventListener('click', () => {
-                activeCategory = pill.dataset.category;
-                pills.forEach((p) => p.classList.toggle('is-active', p === pill));
-                applyFilters();
-            });
+        paginationEl.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-page]');
+            if (!btn || btn.disabled) return;
+            const targetPage = Number(btn.dataset.page);
+            if (!Number.isFinite(targetPage) || targetPage < 1) return;
+            currentPage = targetPage;
+            applyFilters(false);
+            grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
 
+        pills.forEach((pill) => {
+            pill.addEventListener('click', () => setCategory(pill.dataset.category));
+        });
+
+        if (categorySelect) {
+            categorySelect.addEventListener('change', () => setCategory(categorySelect.value));
+        }
+
         [priceSlider, inStockCheckbox, onSaleCheckbox, topSellersCheckbox, sortSelect].forEach((control) => {
-            control.addEventListener('input', applyFilters);
-            control.addEventListener('change', applyFilters);
+            control.addEventListener('input', () => applyFilters(true));
+            control.addEventListener('change', () => applyFilters(true));
         });
 
         chipsContainer.addEventListener('click', (e) => {
@@ -642,8 +740,8 @@
             if (!btn) return;
             const key = btn.dataset.chip;
             if (key === 'category') {
-                activeCategory = 'all';
-                pills.forEach((p) => p.classList.toggle('is-active', p.dataset.category === 'all'));
+                setCategory('all');
+                return;
             } else if (key === 'in_stock') {
                 inStockCheckbox.checked = false;
             } else if (key === 'on_sale') {
@@ -651,23 +749,21 @@
             } else if (key === 'top_sellers') {
                 topSellersCheckbox.checked = false;
             } else if (key === 'price') {
-                priceSlider.value = 5000;
+                priceSlider.value = DEFAULT_MAX_PRICE;
             } else if (key === 'search') {
                 searchQuery = '';
             }
-            applyFilters();
+            applyFilters(true);
         });
 
         resetBtn.addEventListener('click', () => {
-            activeCategory = 'all';
             searchQuery = '';
-            priceSlider.value = 5000;
-            inStockCheckbox.checked = true;
+            priceSlider.value = DEFAULT_MAX_PRICE;
+            inStockCheckbox.checked = false;
             onSaleCheckbox.checked = false;
             topSellersCheckbox.checked = false;
             sortSelect.value = 'featured';
-            pills.forEach((p) => p.classList.toggle('is-active', p.dataset.category === 'all'));
-            applyFilters();
+            setCategory('all');
         });
 
         applyFilters();

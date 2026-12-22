@@ -9,11 +9,21 @@ Route::get('/', function () {
     $hasTables = Schema::hasTable('categories') && Schema::hasTable('products');
 
     $categories = $hasTables
-        ? Category::query()->where('is_active', true)->orderBy('name')->get()
+        ? Category::query()
+            ->withCount(['products' => fn ($q) => $q->where('is_active', true)])
+            ->where('is_active', true)
+            ->orderByDesc('products_count')
+            ->get()
         : collect();
 
     $products = $hasTables
-        ? Product::query()->with('category')->where('is_active', true)->orderBy('id')->get()
+        ? Product::query()
+            ->with('category')
+            ->where('is_active', true)
+            ->orderByRaw('CASE WHEN image_path IS NOT NULL THEN 0 ELSE 1 END')
+            ->orderByRaw('CASE WHEN discount_price IS NOT NULL THEN 0 ELSE 1 END')
+            ->limit(24)
+            ->get()
         : collect();
 
     return view('home', [

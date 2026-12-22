@@ -721,11 +721,29 @@
             @endphp
 
             <div class="bsuper-category-grid">
-                @foreach (array_merge(...$categoryRows) as $category)
+                @php
+                    $defaultCategoryCards = array_merge(...$categoryRows);
+                    $dbCategoriesWithImages = collect($dbCategories ?? [])
+                        ->filter(fn ($c) => ! empty($c->image_url))
+                        ->take(9)
+                        ->values();
+
+                    $displayCategories = $dbCategoriesWithImages->isNotEmpty()
+                        ? $dbCategoriesWithImages->map(fn ($c) => [
+                            'name' => $c->name,
+                            'slug' => $c->slug,
+                            'image' => $c->image_url,
+                            'is_url' => true,
+                            'style' => 'width: 204px; height: 202px; border-radius: 50%;',
+                        ])->all()
+                        : array_map(fn ($c) => $c + ['is_url' => false], $defaultCategoryCards);
+                @endphp
+
+                @foreach ($displayCategories as $category)
                     <a href="{{ url('/products?category=' . $category['slug']) }}" class="bsuper-category-card">
                         <div class="bsuper-category-circle">
                             <img
-                                src="{{ asset($category['image']) }}"
+                                src="{{ $category['is_url'] ? $category['image'] : asset($category['image']) }}"
                                 alt="{{ $category['name'] }}"
                                 class="bsuper-category-img"
                                 style="{{ $category['style'] }}"
@@ -739,35 +757,16 @@
     </section>
 
     @php
-        $fallbackImages = [
-            'image/Product/MAGGI Coconut Milk Powder BIB, 300g.webp',
-            'image/Product/WATAWALA Tea Pouch, 400g.webp',
-            'image/Product/Anchor Newdale Yoghurt Strawberry, 80G.webp',
-            'image/Product/KHOMBASoapOriginal5In1-3010649 1.webp',
-            'image/Product/Surf Excel with Comfort Powder, 1kg.webp',
-            'image/Product/COCA COLA, 1.5l.webp',
-            'image/Product/ReadDhal 1.webp',
-            'image/Product/AMBEWELA Set Yoghurt, 80g.webp',
-            'image/Product/ChickenBreast_Bonein 1.webp',
-            'image/Product/SUNQUICK Orange,700ml.webp',
-            'image/Product/BIG Onions.webp',
-            'image/Product/CHELLO Strawberry Drinking Yoghurt, 180ml.webp',
-        ];
-
-        $mappedDbProducts = collect($dbProducts ?? [])->values()->map(function ($product, $index) use ($fallbackImages) {
+        $mappedDbProducts = collect($dbProducts ?? [])->values()->map(function ($product, $index) {
             $price = (float) $product->price;
             $discount = $product->discount_price !== null ? (float) $product->discount_price : null;
             $hasDiscount = $discount !== null && $discount < $price;
             $discountPct = $hasDiscount && $price > 0 ? (int) round((($price - $discount) / $price) * 100) : null;
 
-            $imgPath = $product->image_path
-                ? (str_starts_with($product->image_path, 'image/') ? $product->image_path : 'storage/' . ltrim($product->image_path, '/'))
-                : $fallbackImages[$index % count($fallbackImages)];
-
             return [
                 'id' => $product->id,
                 'title' => $product->name,
-                'image' => $imgPath,
+                'image' => $product->image_url,
                 'price' => $hasDiscount ? $discount : $price,
                 'original_price' => $hasDiscount ? $price : null,
                 'discount_percent' => $discountPct,

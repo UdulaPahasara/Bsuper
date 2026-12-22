@@ -62,16 +62,107 @@
         opacity: 0.85;
     }
 
-    .bsuper-search-form {
+    .bsuper-search-wrap {
+        position: relative;
         width: 384px;
         max-width: 100%;
+        flex-shrink: 1;
+    }
+
+    .bsuper-search-form {
+        width: 100%;
         height: 39px;
         border-radius: 24px;
         background: #FFFFFF;
         display: flex;
         align-items: center;
         padding: 3px 4px 3px 16px;
-        flex-shrink: 1;
+    }
+
+    .bsuper-search-suggestions {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        background: #FFFFFF;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+        z-index: 1000;
+        display: none;
+        overflow: hidden;
+        max-height: 360px;
+        overflow-y: auto;
+    }
+
+    .bsuper-search-suggestions.is-open {
+        display: block;
+    }
+
+    .bsuper-suggest-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        color: #111827;
+        border-bottom: 1px solid #F3F4F6;
+        cursor: pointer;
+        transition: background-color 0.12s ease;
+    }
+
+    .bsuper-suggest-item:last-child {
+        border-bottom: none;
+    }
+
+    .bsuper-suggest-item:hover {
+        background-color: #F9FAFB;
+    }
+
+    .bsuper-suggest-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .bsuper-suggest-thumb {
+        width: 34px;
+        height: 34px;
+        border-radius: 6px;
+        border: 1px solid #E5E7EB;
+        object-fit: contain;
+        background: #FFFFFF;
+        flex-shrink: 0;
+    }
+
+    .bsuper-suggest-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: #111827;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .bsuper-suggest-cat {
+        font-size: 11px;
+        color: #6B7280;
+    }
+
+    .bsuper-suggest-price {
+        font-size: 12px;
+        font-weight: 700;
+        color: #358C19;
+        white-space: nowrap;
+    }
+
+    .bsuper-suggest-empty {
+        padding: 12px 14px;
+        font-size: 12px;
+        color: #6B7280;
+        text-align: center;
     }
 
     .bsuper-search-input {
@@ -259,7 +350,7 @@
             gap: 20px;
         }
 
-        .bsuper-search-form {
+        .bsuper-search-wrap {
             width: 280px;
         }
     }
@@ -273,7 +364,7 @@
 
     @media (max-width: 960px) {
         .bsuper-nav-links,
-        .bsuper-navbar > .bsuper-search-form,
+        .bsuper-navbar > .bsuper-search-wrap,
         .bsuper-navbar-actions {
             display: none;
         }
@@ -309,23 +400,27 @@
         </div>
 
         @unless ($isAuthPage)
-            <form action="{{ url('/products') }}" method="GET" class="bsuper-search-form" role="search">
-                <input
-                    type="text"
-                    name="search"
-                    value="{{ request('search') }}"
-                    placeholder="Search items..."
-                    class="bsuper-search-input"
-                    aria-label="Search items"
-                >
-                <button type="submit" class="bsuper-search-btn">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    <span>Search</span>
-                </button>
-            </form>
+            <div class="bsuper-search-wrap">
+                <form action="{{ url('/products') }}" method="GET" class="bsuper-search-form" role="search">
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ request('search') }}"
+                        placeholder="Search items..."
+                        class="bsuper-search-input js-live-search-input"
+                        autocomplete="off"
+                        aria-label="Search items"
+                    >
+                    <button type="submit" class="bsuper-search-btn">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <span>Search</span>
+                    </button>
+                </form>
+                <div class="bsuper-search-suggestions js-search-suggestions"></div>
+            </div>
 
             <div class="bsuper-navbar-actions">
                 <a href="{{ url('/cart') }}" class="bsuper-cart-link" aria-label="Shopping Cart">
@@ -372,23 +467,27 @@
 
     @unless ($isAuthPage)
         <div id="bsuperMobileMenu" class="bsuper-mobile-menu">
-            <form action="{{ url('/products') }}" method="GET" class="bsuper-search-form" style="width: 100%;" role="search">
-                <input
-                    type="text"
-                    name="search"
-                    value="{{ request('search') }}"
-                    placeholder="Search items..."
-                    class="bsuper-search-input"
-                    aria-label="Search items"
-                >
-                <button type="submit" class="bsuper-search-btn">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    <span>Search</span>
-                </button>
-            </form>
+            <div class="bsuper-search-wrap" style="width: 100%;">
+                <form action="{{ url('/products') }}" method="GET" class="bsuper-search-form" style="width: 100%;" role="search">
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ request('search') }}"
+                        placeholder="Search items..."
+                        class="bsuper-search-input js-live-search-input"
+                        autocomplete="off"
+                        aria-label="Search items"
+                    >
+                    <button type="submit" class="bsuper-search-btn">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <span>Search</span>
+                    </button>
+                </form>
+                <div class="bsuper-search-suggestions js-search-suggestions"></div>
+            </div>
 
             <ul class="bsuper-mobile-links">
                 <li><a href="{{ url('/') }}" class="bsuper-nav-link">Home</a></li>
@@ -438,5 +537,77 @@
             }
         }
     });
+
+    (function () {
+        const wraps = document.querySelectorAll('.bsuper-search-wrap');
+        wraps.forEach((wrap) => {
+            const input = wrap.querySelector('.js-live-search-input');
+            const box = wrap.querySelector('.js-search-suggestions');
+            if (!input || !box) return;
+
+            let timer = null;
+
+            input.addEventListener('input', () => {
+                const q = input.value.trim();
+                clearTimeout(timer);
+
+                if (q.length < 2) {
+                    box.classList.remove('is-open');
+                    box.innerHTML = '';
+                    return;
+                }
+
+                timer = setTimeout(async () => {
+                    try {
+                        const res = await fetch(`/api/products?search=${encodeURIComponent(q)}&limit=8`, {
+                            headers: { 'Accept': 'application/json' },
+                        });
+                        const data = await res.json();
+                        const items = data.data || [];
+
+                        if (!items.length) {
+                            box.innerHTML = '<div class="bsuper-suggest-empty">No matching products found.</div>';
+                            box.classList.add('is-open');
+                            return;
+                        }
+
+                        box.innerHTML = items.map((p) => {
+                            const effectivePrice = Number(p.discount_price ?? p.price).toFixed(2);
+                            const imgHtml = p.image_url
+                                ? `<img src="${p.image_url}" alt="" class="bsuper-suggest-thumb" onerror="this.style.display='none'">`
+                                : '';
+                            return `
+                                <a href="/products?search=${encodeURIComponent(p.name)}" class="bsuper-suggest-item">
+                                    <div class="bsuper-suggest-left">
+                                        ${imgHtml}
+                                        <div style="min-width:0;">
+                                            <div class="bsuper-suggest-name">${p.name}</div>
+                                            <div class="bsuper-suggest-cat">${p.category?.name || ''}</div>
+                                        </div>
+                                    </div>
+                                    <span class="bsuper-suggest-price">Rs. ${effectivePrice}</span>
+                                </a>
+                            `;
+                        }).join('');
+                        box.classList.add('is-open');
+                    } catch (_) {
+                        box.classList.remove('is-open');
+                    }
+                }, 220);
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    box.classList.remove('is-open');
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!wrap.contains(e.target)) {
+                    box.classList.remove('is-open');
+                }
+            });
+        });
+    })();
 </script>
 

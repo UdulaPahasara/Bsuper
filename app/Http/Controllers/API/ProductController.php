@@ -27,6 +27,7 @@ class ProductController extends Controller
             'max_price',
             'sort_by',
             'sort_dir',
+            'limit',
         ]);
 
         return response()->json([

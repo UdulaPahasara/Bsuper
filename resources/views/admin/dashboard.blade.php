@@ -37,6 +37,9 @@
             display: flex;
             flex-direction: column;
             flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
             transition: transform 0.2s ease;
         }
 
@@ -143,6 +146,9 @@
             align-items: center;
             justify-content: space-between;
             gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 30;
         }
 
         .admin-topbar-left {
@@ -258,6 +264,12 @@
             gap: 12px;
             flex-wrap: wrap;
             margin-bottom: 16px;
+            position: sticky;
+            top: 71px;
+            background-color: #FFFFFF;
+            z-index: 20;
+            padding: 12px 0;
+            border-bottom: 1px solid #F3F4F6;
         }
 
         .admin-card-title {
@@ -576,7 +588,8 @@
             <button type="button" class="admin-nav-btn is-active" data-tab="overview">Overview</button>
             <button type="button" class="admin-nav-btn" data-tab="orders">Orders &amp; Delivery</button>
             <button type="button" class="admin-nav-btn" data-tab="inventory">Inventory &amp; Stock</button>
-            <button type="button" class="admin-nav-btn" data-tab="catalog">Products &amp; Categories</button>
+            <button type="button" class="admin-nav-btn" data-tab="products">Products</button>
+            <button type="button" class="admin-nav-btn" data-tab="categories">Categories</button>
             <button type="button" class="admin-nav-btn" data-tab="customers">Customers</button>
         </nav>
 
@@ -727,6 +740,9 @@
                             </tbody>
                         </table>
                     </div>
+                    <div id="adminProductsFooter" style="display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid #F3F4F6;">
+                        <div id="adminProductsPagination" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
+                    </div>
                 </div>
             </section>
 
@@ -785,37 +801,28 @@
                             </tbody>
                         </table>
                     </div>
+                    <div id="adminProductsFooter" style="display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid #F3F4F6;">
+                        <div id="adminProductsPagination" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
+                    </div>
                 </div>
             </section>
 
-            {{-- Products & Categories Tab --}}
-            <section class="admin-tab-panel" id="tab-catalog">
+            {{-- Products Tab --}}
+            <section class="admin-tab-panel" id="tab-products">
                 <div class="admin-card">
                     <div class="admin-card-header">
-                        <h2 class="admin-card-title">Categories</h2>
-                        <button type="button" class="admin-btn admin-btn-primary" onclick="openModal('categoryModal')">+ Add Category</button>
-                    </div>
-                    <div class="admin-table-wrap">
-                        <table class="admin-table">
-                            <thead>
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Slug</th>
-                                    <th>Status</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="categoriesTableBody">
-                                <tr><td colspan="4">Loading...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="admin-card">
-                    <div class="admin-card-header">
-                        <h2 class="admin-card-title">Products</h2>
-                        <button type="button" class="admin-btn admin-btn-primary" onclick="openModal('productModal')">+ Add Product</button>
+                        <div>
+                            <h2 class="admin-card-title">Products</h2>
+                            <span id="adminProductsCount" style="font-size:12px;color:#6B7280;"></span>
+                        </div>
+                        <div class="admin-toolbar">
+                            <input type="text" id="prodSearchInput" class="admin-input" placeholder="Search products...">
+                            <select id="prodCatFilter" class="admin-select">
+                                <option value="">All Categories</option>
+                            </select>
+                            <button type="button" class="admin-btn admin-btn-primary" onclick="openAddProductModal()">+ Add Product</button>
+                        </div>
+                        <div id="adminProductsPaginationTop" style="width:100%;display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;"></div>
                     </div>
                     <div class="admin-table-wrap">
                         <table class="admin-table">
@@ -832,6 +839,44 @@
                                 <tr><td colspan="5">Loading...</td></tr>
                             </tbody>
                         </table>
+                    </div>
+                    <div id="adminProductsFooter" style="display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid #F3F4F6;">
+                        <div id="adminProductsPagination" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
+                    </div>
+                </div>
+            </section>
+
+            {{-- Categories Tab --}}
+            <section class="admin-tab-panel" id="tab-categories">
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2 class="admin-card-title">Categories</h2>
+                            <span id="adminCategoriesCount" style="font-size:12px;color:#6B7280;"></span>
+                        </div>
+                        <div class="admin-toolbar">
+                            <input type="text" id="catSearchInput" class="admin-input" placeholder="Search categories...">
+                            <button type="button" class="admin-btn admin-btn-primary" onclick="openAddCategoryModal()">+ Add Category</button>
+                        </div>
+                        <div id="adminCategoriesPaginationTop" style="width:100%;display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;"></div>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Slug</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="categoriesTableBody">
+                                <tr><td colspan="4">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="adminCategoriesFooter" style="display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid #F3F4F6;">
+                        <div id="adminCategoriesPagination" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
                     </div>
                 </div>
             </section>
@@ -863,6 +908,9 @@
                                 <tr><td colspan="7">Loading...</td></tr>
                             </tbody>
                         </table>
+                    </div>
+                    <div id="adminProductsFooter" style="display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid #F3F4F6;">
+                        <div id="adminProductsPagination" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
                     </div>
                 </div>
             </section>
@@ -978,14 +1026,15 @@
     </div>
 </div>
 
-{{-- Add Category Modal --}}
+{{-- Add / Edit Category Modal --}}
 <div class="admin-modal-backdrop" id="categoryModal">
     <div class="admin-modal">
         <div class="admin-modal-header">
-            <h3 class="admin-modal-title">Add Category</h3>
+            <h3 class="admin-modal-title" id="categoryModalTitle">Add Category</h3>
             <button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" onclick="closeModal('categoryModal')">Close</button>
         </div>
         <form id="categoryForm" class="admin-form-grid" enctype="multipart/form-data">
+            <input type="hidden" id="catId">
             <div class="admin-field">
                 <label for="catName">Category Name</label>
                 <input type="text" id="catName" class="admin-input" required>
@@ -993,6 +1042,12 @@
             <div class="admin-field">
                 <label for="catDesc">Description</label>
                 <textarea id="catDesc" class="admin-textarea"></textarea>
+            </div>
+            <div class="admin-field">
+                <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+                    <input type="checkbox" id="catActive" checked>
+                    <span>Active (visible on storefront)</span>
+                </label>
             </div>
             <div class="admin-field">
                 <label for="catImage">Category Image (optional)</label>
@@ -1005,19 +1060,20 @@
                 </label>
                 <input type="file" id="catImage" accept="image/jpeg,image/png,image/webp" style="display: none;">
             </div>
-            <button type="submit" class="admin-btn admin-btn-primary">Create Category</button>
+            <button type="submit" class="admin-btn admin-btn-primary" id="categorySubmitBtn">Create Category</button>
         </form>
     </div>
 </div>
 
-{{-- Add Product Modal --}}
+{{-- Add / Edit Product Modal --}}
 <div class="admin-modal-backdrop" id="productModal">
     <div class="admin-modal">
         <div class="admin-modal-header">
-            <h3 class="admin-modal-title">Add Product</h3>
+            <h3 class="admin-modal-title" id="productModalTitle">Add Product</h3>
             <button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" onclick="closeModal('productModal')">Close</button>
         </div>
         <form id="productForm" class="admin-form-grid" enctype="multipart/form-data">
+            <input type="hidden" id="prodId">
             <div class="admin-field">
                 <label for="prodCategory">Category</label>
                 <select id="prodCategory" class="admin-select" required></select>
@@ -1026,13 +1082,35 @@
                 <label for="prodName">Product Name</label>
                 <input type="text" id="prodName" class="admin-input" required>
             </div>
-            <div class="admin-field">
-                <label for="prodPrice">Price (Rs.)</label>
-                <input type="number" step="0.01" id="prodPrice" class="admin-input" required>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="admin-field">
+                    <label for="prodPrice">Price (Rs.)</label>
+                    <input type="number" step="0.01" min="0" id="prodPrice" class="admin-input" required>
+                </div>
+                <div class="admin-field">
+                    <label for="prodDiscountPrice">Discount Price (optional)</label>
+                    <input type="number" step="0.01" min="0" id="prodDiscountPrice" class="admin-input" placeholder="Optional">
+                </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="admin-field">
+                    <label for="prodStock">Stock Qty</label>
+                    <input type="number" min="0" id="prodStock" class="admin-input" value="10" required>
+                </div>
+                <div class="admin-field">
+                    <label for="prodMinStock">Min Stock Qty</label>
+                    <input type="number" min="0" id="prodMinStock" class="admin-input" value="5">
+                </div>
             </div>
             <div class="admin-field">
-                <label for="prodStock">Initial Stock Qty</label>
-                <input type="number" id="prodStock" class="admin-input" value="10" required>
+                <label for="prodDesc">Description (optional)</label>
+                <textarea id="prodDesc" class="admin-textarea" style="height: 60px;"></textarea>
+            </div>
+            <div class="admin-field">
+                <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+                    <input type="checkbox" id="prodActive" checked>
+                    <span>Active (visible on storefront)</span>
+                </label>
             </div>
             <div class="admin-field">
                 <label for="prodImage">Product Image (optional)</label>
@@ -1045,7 +1123,7 @@
                 </label>
                 <input type="file" id="prodImage" accept="image/jpeg,image/png,image/webp" style="display: none;">
             </div>
-            <button type="submit" class="admin-btn admin-btn-primary">Create Product</button>
+            <button type="submit" class="admin-btn admin-btn-primary" id="productSubmitBtn">Create Product</button>
         </form>
     </div>
 </div>
@@ -1071,6 +1149,12 @@
         user: JSON.parse(localStorage.getItem('bsuper_user') || '{}'),
         ordersChart: null,
         inventoryChart: null,
+        allCategories: [],
+        allProducts: [],
+        productsPage: 1,
+        productsPerPage: 20,
+        categoriesPage: 1,
+        categoriesPerPage: 20,
     };
 
     function showToast(msg) {
@@ -1088,7 +1172,8 @@
             overview: 'Dashboard Overview',
             orders: 'Orders & Delivery Management',
             inventory: 'Inventory & Stock Management',
-            catalog: 'Products & Categories',
+            products: 'Products Management',
+            categories: 'Categories Management',
             customers: 'Customer Management',
         };
         document.getElementById('adminPageTitle').textContent = titles[tabName] || 'Admin Dashboard';
@@ -1158,11 +1243,14 @@
             document.getElementById('kpiLowStock').textContent = (inv.summary.low_stock_count || 0) + (inv.summary.out_of_stock_count || 0);
             document.getElementById('kpiTotalProducts').textContent = inv.summary.total_products || 0;
 
-            renderOverview(orders, inv.products || []);
+            state.allCategories = categories;
+            state.allProducts = inv.products || [];
+
+            renderOverview(orders, state.allProducts);
             renderCharts(orders, inv.summary || {});
             renderOrders(orders);
-            renderInventory(inv.products || [], adjustments);
-            renderCatalog(categories, inv.products || []);
+            renderInventory(state.allProducts, adjustments);
+            renderCatalog(state.allCategories, state.allProducts);
             renderCustomers(customers);
         } catch (err) {
             showToast(err.message);
@@ -1290,8 +1378,38 @@
             </tr>`).join('') || '<tr><td colspan="5">No adjustments recorded.</td></tr>';
     }
 
+    function buildPaginationHtml(currentPage, totalPages, fnName) {
+        if (totalPages <= 1) return '';
+        const pages = [1];
+        const left = Math.max(2, currentPage - 2);
+        const right = Math.min(totalPages - 1, currentPage + 2);
+        if (left > 2) pages.push('...');
+        for (let i = left; i <= right; i++) pages.push(i);
+        if (right < totalPages - 1) pages.push('...');
+        pages.push(totalPages);
+
+        return `<button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" ${currentPage === 1 ? 'disabled' : ''} onclick="${fnName}(${currentPage - 1})">&lsaquo; Prev</button>` +
+            pages.map((pg) => pg === '...'
+                ? '<span style="padding:0 4px;color:#6B7280;">&hellip;</span>'
+                : `<button type="button" class="admin-btn ${pg === currentPage ? 'admin-btn-primary' : 'admin-btn-secondary'} admin-btn-sm" onclick="${fnName}(${pg})">${pg}</button>`
+            ).join('') +
+            `<button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" ${currentPage === totalPages ? 'disabled' : ''} onclick="${fnName}(${currentPage + 1})">Next &rsaquo;</button>`;
+    }
+
     function renderCatalog(categories, products) {
-        document.getElementById('categoriesTableBody').innerHTML = categories.map((c) => `
+        const catQuery = (document.getElementById('catSearchInput')?.value || '').trim().toLowerCase();
+        const filteredCategories = catQuery
+            ? categories.filter((c) => c.name.toLowerCase().includes(catQuery) || c.slug.toLowerCase().includes(catQuery))
+            : categories;
+
+        const catPerPage = state.categoriesPerPage;
+        const catTotalItems = filteredCategories.length;
+        const catTotalPages = Math.max(1, Math.ceil(catTotalItems / catPerPage));
+        if (state.categoriesPage > catTotalPages) state.categoriesPage = catTotalPages;
+        const catStart = (state.categoriesPage - 1) * catPerPage;
+        const catPageItems = filteredCategories.slice(catStart, catStart + catPerPage);
+
+        document.getElementById('categoriesTableBody').innerHTML = catPageItems.map((c) => `
             <tr>
                 <td>
                     <div style="display:flex;align-items:center;gap:12px;">
@@ -1301,25 +1419,191 @@
                 </td>
                 <td>${c.slug}</td>
                 <td>${c.is_active ? 'Active' : 'Inactive'}</td>
-                <td><button type="button" class="admin-btn admin-btn-danger admin-btn-sm" onclick="deleteCategory(${c.id})">Delete</button></td>
-            </tr>`).join('') || '<tr><td colspan="4">No categories.</td></tr>';
+                <td style="white-space:nowrap;">
+                    <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap;white-space:nowrap;">
+                        <button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" onclick="openEditCategoryModal(${c.id})">Edit</button>
+                        <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" onclick="deleteCategory(${c.id})">Delete</button>
+                    </div>
+                </td>
+            </tr>`).join('') || '<tr><td colspan="4">No categories found.</td></tr>';
+
+        const catCountEl = document.getElementById('adminCategoriesCount');
+        if (catCountEl) {
+            catCountEl.textContent = catTotalItems === 0
+                ? 'Showing 0 categories'
+                : `Showing ${catStart + 1}-${Math.min(catStart + catPerPage, catTotalItems)} of ${catTotalItems} categories`;
+        }
+        const catPagHtml = buildPaginationHtml(state.categoriesPage, catTotalPages, 'goAdminCategoriesPage');
+        const catPagEl = document.getElementById('adminCategoriesPagination');
+        const catPagTopEl = document.getElementById('adminCategoriesPaginationTop');
+        if (catPagEl) catPagEl.innerHTML = catPagHtml;
+        if (catPagTopEl) catPagTopEl.innerHTML = catPagHtml;
 
         document.getElementById('prodCategory').innerHTML = categories.map((c) => `<option value="${c.id}">${c.name}</option>`).join('');
 
-        document.getElementById('productsTableBody').innerHTML = products.map((p) => `
+        const filterSelect = document.getElementById('prodCatFilter');
+        if (filterSelect) {
+            const prev = filterSelect.value;
+            filterSelect.innerHTML = '<option value="">All Categories</option>' + categories.map((c) => `<option value="${c.id}">${c.name}</option>`).join('');
+            filterSelect.value = prev;
+        }
+
+        const prodQuery = (document.getElementById('prodSearchInput')?.value || '').trim().toLowerCase();
+        const prodCatId = filterSelect?.value || '';
+        const filteredProducts = products.filter((p) => {
+            const matchesName = !prodQuery || p.name.toLowerCase().includes(prodQuery) || (p.category?.name || '').toLowerCase().includes(prodQuery);
+            const matchesCat = !prodCatId || String(p.category_id) === String(prodCatId);
+            return matchesName && matchesCat;
+        });
+
+        const perPage = state.productsPerPage;
+        const totalItems = filteredProducts.length;
+        const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
+        if (state.productsPage > totalPages) state.productsPage = totalPages;
+        const startIdx = (state.productsPage - 1) * perPage;
+        const pageItems = filteredProducts.slice(startIdx, startIdx + perPage);
+
+        document.getElementById('productsTableBody').innerHTML = pageItems.map((p) => `
             <tr>
                 <td>
                     <div style="display:flex;align-items:center;gap:12px;">
-                        ${p.image_url ? `<img src="${p.image_url}" alt="${p.name}" class="admin-thumb">` : '<div class="admin-thumb-empty">No img</div>'}
-                        <strong>${p.name}</strong>
+                        ${p.image_url ? `<img src="${p.image_url}" alt="" class="admin-thumb" onerror="this.outerHTML='<div class=\\'admin-thumb-empty\\'>No img</div>'">` : '<div class="admin-thumb-empty">No img</div>'}
+                        <div>
+                            <strong>${p.name}</strong>
+                            ${p.discount_price ? `<div style="font-size:11px;color:#15803D;">Sale: Rs. ${Number(p.discount_price).toFixed(2)}</div>` : ''}
+                        </div>
                     </div>
                 </td>
                 <td>${p.category?.name || '—'}</td>
                 <td>Rs. ${Number(p.price).toFixed(2)}</td>
                 <td>${p.stock_qty}</td>
-                <td><button type="button" class="admin-btn admin-btn-danger admin-btn-sm" onclick="deleteProduct(${p.id})">Delete</button></td>
-            </tr>`).join('') || '<tr><td colspan="5">No products.</td></tr>';
+                <td style="white-space:nowrap;">
+                    <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap;white-space:nowrap;">
+                        <button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" onclick="openEditProductModal(${p.id})">Edit</button>
+                        <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" onclick="deleteProduct(${p.id})">Delete</button>
+                    </div>
+                </td>
+            </tr>`).join('') || '<tr><td colspan="5">No products found.</td></tr>';
+
+        const countEl = document.getElementById('adminProductsCount');
+        const pagEl = document.getElementById('adminProductsPagination');
+        const pagTopEl = document.getElementById('adminProductsPaginationTop');
+        if (countEl) {
+            countEl.textContent = totalItems === 0
+                ? 'Showing 0 products'
+                : `Showing ${startIdx + 1}-${Math.min(startIdx + perPage, totalItems)} of ${totalItems} products`;
+        }
+        let pagHtml = '';
+        if (totalPages > 1) {
+            const pages = [1];
+            const left = Math.max(2, state.productsPage - 2);
+            const right = Math.min(totalPages - 1, state.productsPage + 2);
+            if (left > 2) pages.push('...');
+            for (let i = left; i <= right; i++) pages.push(i);
+            if (right < totalPages - 1) pages.push('...');
+            pages.push(totalPages);
+
+            pagHtml =
+                `<button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" ${state.productsPage === 1 ? 'disabled' : ''} onclick="goAdminProductsPage(${state.productsPage - 1})">&lsaquo; Prev</button>` +
+                pages.map((pg) => pg === '...'
+                    ? '<span style="padding:0 4px;color:#6B7280;">&hellip;</span>'
+                    : `<button type="button" class="admin-btn ${pg === state.productsPage ? 'admin-btn-primary' : 'admin-btn-secondary'} admin-btn-sm" onclick="goAdminProductsPage(${pg})">${pg}</button>`
+                ).join('') +
+                `<button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" ${state.productsPage === totalPages ? 'disabled' : ''} onclick="goAdminProductsPage(${state.productsPage + 1})">Next &rsaquo;</button>`;
+        }
+        if (pagEl) pagEl.innerHTML = pagHtml;
+        if (pagTopEl) pagTopEl.innerHTML = pagHtml;
     }
+
+    window.goAdminProductsPage = (page) => {
+        state.productsPage = page;
+        renderCatalog(state.allCategories, state.allProducts);
+    };
+
+    window.goAdminCategoriesPage = (page) => {
+        state.categoriesPage = page;
+        renderCatalog(state.allCategories, state.allProducts);
+    };
+
+    document.getElementById('catSearchInput')?.addEventListener('input', () => { state.categoriesPage = 1; renderCatalog(state.allCategories, state.allProducts); });
+    document.getElementById('prodSearchInput')?.addEventListener('input', () => { state.productsPage = 1; renderCatalog(state.allCategories, state.allProducts); });
+    document.getElementById('prodCatFilter')?.addEventListener('change', () => { state.productsPage = 1; renderCatalog(state.allCategories, state.allProducts); });
+
+    window.openAddCategoryModal = () => {
+        document.getElementById('categoryForm').reset();
+        document.getElementById('catId').value = '';
+        document.getElementById('catActive').checked = true;
+        document.getElementById('categoryModalTitle').textContent = 'Add Category';
+        document.getElementById('categorySubmitBtn').textContent = 'Create Category';
+        document.getElementById('catImagePreview').innerHTML = 'IMG';
+        document.getElementById('catImageName').textContent = 'Click to upload category image';
+        openModal('categoryModal');
+    };
+
+    window.openEditCategoryModal = (id) => {
+        const c = state.allCategories.find((item) => item.id === id);
+        if (!c) return;
+
+        document.getElementById('categoryForm').reset();
+        document.getElementById('catId').value = c.id;
+        document.getElementById('catName').value = c.name;
+        document.getElementById('catDesc').value = c.description || '';
+        document.getElementById('catActive').checked = Boolean(c.is_active);
+        document.getElementById('categoryModalTitle').textContent = 'Edit Category';
+        document.getElementById('categorySubmitBtn').textContent = 'Save Changes';
+
+        if (c.image_url) {
+            document.getElementById('catImagePreview').innerHTML = `<img src="${c.image_url}" alt="Preview">`;
+            document.getElementById('catImageName').textContent = 'Current image (click to replace)';
+        } else {
+            document.getElementById('catImagePreview').innerHTML = 'IMG';
+            document.getElementById('catImageName').textContent = 'Click to upload category image';
+        }
+
+        openModal('categoryModal');
+    };
+
+    window.openAddProductModal = () => {
+        document.getElementById('productForm').reset();
+        document.getElementById('prodId').value = '';
+        document.getElementById('prodActive').checked = true;
+        document.getElementById('prodStock').value = 10;
+        document.getElementById('prodMinStock').value = 5;
+        document.getElementById('productModalTitle').textContent = 'Add Product';
+        document.getElementById('productSubmitBtn').textContent = 'Create Product';
+        document.getElementById('prodImagePreview').innerHTML = 'IMG';
+        document.getElementById('prodImageName').textContent = 'Click to upload product image';
+        openModal('productModal');
+    };
+
+    window.openEditProductModal = (id) => {
+        const p = state.allProducts.find((item) => item.id === id);
+        if (!p) return;
+
+        document.getElementById('productForm').reset();
+        document.getElementById('prodId').value = p.id;
+        document.getElementById('prodCategory').value = p.category_id;
+        document.getElementById('prodName').value = p.name;
+        document.getElementById('prodPrice').value = Number(p.price).toFixed(2);
+        document.getElementById('prodDiscountPrice').value = p.discount_price !== null ? Number(p.discount_price).toFixed(2) : '';
+        document.getElementById('prodStock').value = p.stock_qty;
+        document.getElementById('prodMinStock').value = p.min_stock_qty ?? 0;
+        document.getElementById('prodDesc').value = p.description || '';
+        document.getElementById('prodActive').checked = Boolean(p.is_active);
+
+        document.getElementById('productModalTitle').textContent = 'Edit Product';
+        document.getElementById('productSubmitBtn').textContent = 'Save Changes';
+
+        if (p.image_url) {
+            document.getElementById('prodImagePreview').innerHTML = `<img src="${p.image_url}" alt="Preview">`;
+            document.getElementById('prodImageName').textContent = 'Current image (click to replace)';
+        } else {
+            document.getElementById('prodImagePreview').innerHTML = 'IMG';
+            document.getElementById('prodImageName').textContent = 'Click to upload product image';
+        }
+
+        openModal('productModal');
+    };
 
     function bindImagePreview(inputId, previewId, nameId, defaultText) {
         const input = document.getElementById(inputId);
@@ -1564,22 +1848,35 @@
     document.getElementById('categoryForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
+            const editId = document.getElementById('catId').value;
             const formData = new FormData();
             formData.append('name', document.getElementById('catName').value.trim());
             const desc = document.getElementById('catDesc').value.trim();
             if (desc) formData.append('description', desc);
+            formData.append('is_active', document.getElementById('catActive').checked ? '1' : '0');
             const imageFile = document.getElementById('catImage').files[0];
             if (imageFile) formData.append('image', imageFile);
 
-            await apiFetch('/api/categories', {
-                method: 'POST',
-                body: formData,
-            });
+            if (editId) {
+                formData.append('_method', 'PUT');
+                await apiFetch(`/api/categories/${editId}`, {
+                    method: 'POST',
+                    body: formData,
+                });
+                showToast('Category updated.');
+            } else {
+                await apiFetch('/api/categories', {
+                    method: 'POST',
+                    body: formData,
+                });
+                showToast('Category created.');
+            }
+
             closeModal('categoryModal');
             document.getElementById('categoryForm').reset();
+            document.getElementById('catId').value = '';
             document.getElementById('catImagePreview').innerHTML = 'IMG';
             document.getElementById('catImageName').textContent = 'Click to upload category image';
-            showToast('Category created.');
             loadDashboard();
         } catch (err) { showToast(err.message); }
     });
@@ -1587,23 +1884,52 @@
     document.getElementById('productForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
+            const editId = document.getElementById('prodId').value;
             const formData = new FormData();
             formData.append('category_id', document.getElementById('prodCategory').value);
             formData.append('name', document.getElementById('prodName').value.trim());
             formData.append('price', document.getElementById('prodPrice').value);
-            formData.append('stock_qty', document.getElementById('prodStock').value);
-            const imageFile = document.getElementById('prodImage').files[0];
-            if (imageFile) formData.append('image', imageFile);
 
-            await apiFetch('/api/products', {
-                method: 'POST',
-                body: formData,
-            });
+            const discountPrice = document.getElementById('prodDiscountPrice').value.trim();
+            if (discountPrice !== '') {
+                formData.append('discount_price', discountPrice);
+            }
+
+            formData.append('stock_qty', document.getElementById('prodStock').value);
+            formData.append('min_stock_qty', document.getElementById('prodMinStock').value || '0');
+
+            const desc = document.getElementById('prodDesc').value.trim();
+            if (desc !== '') {
+                formData.append('description', desc);
+            }
+
+            formData.append('is_active', document.getElementById('prodActive').checked ? '1' : '0');
+
+            const imageFile = document.getElementById('prodImage').files[0];
+            if (imageFile) {
+                formData.append('image', imageFile);
+            }
+
+            if (editId) {
+                formData.append('_method', 'PUT');
+                await apiFetch(`/api/products/${editId}`, {
+                    method: 'POST',
+                    body: formData,
+                });
+                showToast('Product updated.');
+            } else {
+                await apiFetch('/api/products', {
+                    method: 'POST',
+                    body: formData,
+                });
+                showToast('Product created.');
+            }
+
             closeModal('productModal');
             document.getElementById('productForm').reset();
+            document.getElementById('prodId').value = '';
             document.getElementById('prodImagePreview').innerHTML = 'IMG';
             document.getElementById('prodImageName').textContent = 'Click to upload product image';
-            showToast('Product created.');
             loadDashboard();
         } catch (err) { showToast(err.message); }
     });

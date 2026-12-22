@@ -1,6 +1,6 @@
 @props([
     'title',
-    'image',
+    'image' => null,
     'price',
     'originalPrice' => null,
     'discountPercent' => null,
@@ -8,6 +8,15 @@
     'url' => '#',
     'productId' => null,
 ])
+
+@php
+    $resolvedImage = null;
+    if (is_string($image) && trim($image) !== '') {
+        $resolvedImage = (str_starts_with($image, 'http://') || str_starts_with($image, 'https://'))
+            ? $image
+            : asset($image);
+    }
+@endphp
 
 <article class="bsuper-product-card">
     @if ($isTopSeller)
@@ -28,12 +37,32 @@
     @endif
 
     <a href="{{ $url }}" class="bsuper-product-img-wrap">
-        <img
-            src="{{ asset($image) }}"
-            alt="{{ $title }}"
-            class="bsuper-product-img"
-            loading="lazy"
-        >
+        @if ($resolvedImage)
+            <img
+                src="{{ $resolvedImage }}"
+                alt="{{ $title }}"
+                class="bsuper-product-img"
+                loading="lazy"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            >
+            <div class="bsuper-product-img-placeholder" style="display: none; flex-direction: column; align-items: center; justify-content: center; color: #9CA3AF; font-size: 11px; gap: 4px;">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <path d="m21 15-5-5L5 21"></path>
+                </svg>
+                <span>No Image</span>
+            </div>
+        @else
+            <div class="bsuper-product-img-placeholder" style="display: flex; flex-direction: column; align-items: center; justify-content: center; color: #9CA3AF; font-size: 11px; gap: 4px;">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <path d="m21 15-5-5L5 21"></path>
+                </svg>
+                <span>No Image</span>
+            </div>
+        @endif
     </a>
 
     <div class="bsuper-product-body">

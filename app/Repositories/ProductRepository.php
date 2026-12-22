@@ -47,6 +47,10 @@ class ProductRepository
             $query->latest('id');
         }
 
+        if (isset($filters['limit']) && is_numeric($filters['limit'])) {
+            $query->limit(max(1, min(50, (int) $filters['limit'])));
+        }
+
         return $query->get();
     }
 
