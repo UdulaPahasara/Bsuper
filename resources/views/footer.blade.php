@@ -34,7 +34,7 @@
 
     .bsuper-footer-logo {
         width: 243px;
-        height: 120px;
+        height: 220px;
         object-fit: contain;
         display: block;
     }
@@ -173,7 +173,7 @@
             <div class="bsuper-footer-brand">
                 <a href="{{ url('/') }}" aria-label="B Super Food City Home">
                     <img
-                        src="{{ asset('image/logo/logo.webp') }}"
+                        src="{{ asset('image/footer/footer.png') }}"
                         alt="B Super Food City"
                         class="bsuper-footer-logo"
                     >

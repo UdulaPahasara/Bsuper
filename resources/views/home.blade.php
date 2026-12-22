@@ -138,13 +138,9 @@
         margin: 0 0 40px 0;
     }
 
-    .bsuper-category-rows {
-        display: flex;
-        flex-direction: column;
-        gap: 36px;
-    }
-
-    .bsuper-category-row {
+    .bsuper-category-grid {
+        max-width: 1260px;
+        margin: 0 auto;
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
@@ -156,7 +152,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        width: 204px;
+        width: 214px;
         text-align: center;
         transition: transform 0.2s ease;
     }
@@ -198,54 +194,64 @@
         color: #222222;
     }
 
-    @media (max-width: 1024px) {
+    @media (max-width: 1100px) {
         .bsuper-category-container {
-            padding: 28px 32px 56px;
+            padding: 28px 24px 56px;
         }
 
-        .bsuper-category-row {
-            gap: 28px 28px;
+        .bsuper-category-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 28px 20px;
+            justify-items: center;
+        }
+
+        .bsuper-category-card {
+            width: 100%;
+            max-width: 190px;
+        }
+
+        .bsuper-category-circle {
+            width: 100%;
+            max-width: 176px;
+            height: auto;
+            aspect-ratio: 1 / 1;
+        }
+
+        .bsuper-category-img {
+            max-width: 86% !important;
+            max-height: 86% !important;
+            width: auto !important;
+            height: auto !important;
         }
     }
 
     @media (max-width: 640px) {
         .bsuper-category-container {
-            padding: 24px 16px 48px;
+            padding: 24px 14px 44px;
         }
 
         .bsuper-category-heading {
             font-size: 22px;
-            margin-bottom: 28px;
+            margin-bottom: 24px;
         }
 
-        .bsuper-category-rows {
-            gap: 24px;
-        }
-
-        .bsuper-category-row {
-            gap: 20px 16px;
+        .bsuper-category-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px 10px;
         }
 
         .bsuper-category-card {
-            width: calc(50% - 8px);
-            max-width: 165px;
+            max-width: 116px;
         }
 
         .bsuper-category-circle {
-            width: 150px;
-            height: 150px;
-        }
-
-        .bsuper-category-img {
-            max-width: 88% !important;
-            max-height: 88% !important;
-            width: auto !important;
-            height: auto !important;
+            max-width: 96px;
         }
 
         .bsuper-category-label {
-            font-size: 13px;
-            margin-top: 10px;
+            font-size: 11px;
+            margin-top: 8px;
         }
     }
 
@@ -714,23 +720,19 @@
                 ];
             @endphp
 
-            <div class="bsuper-category-rows">
-                @foreach ($categoryRows as $row)
-                    <div class="bsuper-category-row">
-                        @foreach ($row as $category)
-                            <a href="{{ url('/products?category=' . $category['slug']) }}" class="bsuper-category-card">
-                                <div class="bsuper-category-circle">
-                                    <img
-                                        src="{{ asset($category['image']) }}"
-                                        alt="{{ $category['name'] }}"
-                                        class="bsuper-category-img"
-                                        style="{{ $category['style'] }}"
-                                    >
-                                </div>
-                                <p class="bsuper-category-label">{{ $category['name'] }}</p>
-                            </a>
-                        @endforeach
-                    </div>
+            <div class="bsuper-category-grid">
+                @foreach (array_merge(...$categoryRows) as $category)
+                    <a href="{{ url('/products?category=' . $category['slug']) }}" class="bsuper-category-card">
+                        <div class="bsuper-category-circle">
+                            <img
+                                src="{{ asset($category['image']) }}"
+                                alt="{{ $category['name'] }}"
+                                class="bsuper-category-img"
+                                style="{{ $category['style'] }}"
+                            >
+                        </div>
+                        <p class="bsuper-category-label">{{ $category['name'] }}</p>
+                    </a>
                 @endforeach
             </div>
         </div>
